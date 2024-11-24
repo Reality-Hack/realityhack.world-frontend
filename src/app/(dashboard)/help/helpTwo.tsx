@@ -209,7 +209,7 @@ export default function Help2() {
 
       <div className="flex flex-wrap justify-center gap-2 ">
         {allHelpRequests
-          .filter(el => el.team.id == user?.team?.id)
+          .filter(el => el.team?.id || el.team == user?.team?.id)
           .map((req, idx) => (
             <Posting
               key={req.id}
