@@ -35,6 +35,7 @@ export const CAPABILITIES = [
   'admin.events',
   'admin.workshops',
   'admin.sponsors',
+  'admin.judgingSync',
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -99,6 +100,8 @@ export function deriveCapabilities(
   grant(isFullAdmin && flags.events, 'admin.events');
   grant(isFullAdmin && flags.workshops, 'admin.workshops');
   grant(isFullAdmin && flags.sponsorAdmin, 'admin.sponsors');
+  // pushes data to Gavel: full admins only, not volunteers or organizers
+  grant(isFullAdmin, 'admin.judgingSync');
 
   return capabilities;
 }

@@ -76,6 +76,13 @@ describe('deriveCapabilities', () => {
     expect(capabilities.has('admin.users')).toBe(false);
   });
 
+  it('keeps judging sync to full admins only', () => {
+    expect(deriveCapabilities(roles({ isAdmin: true }), ALL_FLAGS_ON).has('admin.judgingSync')).toBe(true);
+    expect(deriveCapabilities(roles({ isVolunteer: true }), ALL_FLAGS_ON).has('admin.judgingSync')).toBe(false);
+    expect(deriveCapabilities(roles({ isOrganizer: true }), ALL_FLAGS_ON).has('admin.judgingSync')).toBe(false);
+    expect(resolveRoutePolicy('/judging-sync')?.capability).toBe('admin.judgingSync');
+  });
+
   it('gives organizers the same staff subset', () => {
     const capabilities = deriveCapabilities(roles({ isOrganizer: true }), ALL_FLAGS_ON);
 
