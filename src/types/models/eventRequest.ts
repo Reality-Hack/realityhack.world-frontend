@@ -29,6 +29,16 @@ export interface EventRequest {
   /** @nullable */
   rsvp_deadline?: string | null;
   /**
+   * When applications opened. Used for application stats; falls back to the first application received when unset.
+   * @nullable
+   */
+  applications_open_at?: string | null;
+  /**
+   * When applications closed. Used for application stats; falls back to the event start date when unset.
+   * @nullable
+   */
+  applications_close_at?: string | null;
+  /**
    * @maxLength 200
    * @nullable
    */

@@ -153,6 +153,10 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
   const [rsvpDeadline, setRsvpDeadline] = useState(() =>
     isoToEventInputs(event?.rsvp_deadline, initialTimezone),
   );
+  const [applicationsWindow, setApplicationsWindow] = useState<WindowInputs>(() => ({
+    start: isoToEventInputs(event?.applications_open_at, initialTimezone),
+    end: isoToEventInputs(event?.applications_close_at, initialTimezone),
+  }));
   const [discordUrl, setDiscordUrl] = useState(event?.discord_url ?? '');
   const [specialTracksUrl, setSpecialTracksUrl] = useState(event?.special_tracks_url ?? '');
   const [parentConsentFormUrl, setParentConsentFormUrl] = useState(
@@ -237,6 +241,11 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
         toast.error(judgingWindow);
         return;
       }
+      const applicationsWindowIso = parseWindow('Applications window', applicationsWindow);
+      if (typeof applicationsWindowIso === 'string') {
+        toast.error(applicationsWindowIso);
+        return;
+      }
       if (!isBlank(rsvpDeadline) && !eventInputsToUtcIso(rsvpDeadline, timezone)) {
         toast.error('RSVP deadline needs both a date and time');
         return;
@@ -252,6 +261,8 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
         judging_start_date: judgingWindow[0],
         judging_end_date: judgingWindow[1],
         rsvp_deadline: eventInputsToUtcIso(rsvpDeadline, timezone),
+        applications_open_at: applicationsWindowIso[0],
+        applications_close_at: applicationsWindowIso[1],
         discord_url: discordUrl.trim() || null,
         special_tracks_url: specialTracksUrl.trim() || null,
         parent_consent_form_url: parentConsentFormUrl.trim() || null,
@@ -303,6 +314,23 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
 
       {isEdit ? (
         <>
+          <SectionHeader
+            title="Applications Window"
+            description="When applications opened and closed. Used by the application stats page to line up weeks across events. Leave blank to fall back to the first application received and the event start."
+          />
+          <DateTimeField
+            name="applications-open"
+            label="Applications Open"
+            value={applicationsWindow.start}
+            onChange={(value) => setApplicationsWindow({ ...applicationsWindow, start: value })}
+          />
+          <DateTimeField
+            name="applications-close"
+            label="Applications Close"
+            value={applicationsWindow.end}
+            onChange={(value) => setApplicationsWindow({ ...applicationsWindow, end: value })}
+          />
+
           <SectionHeader
             title="Mentor Window"
             description="Shown on the mentor application form and its review step as the dates mentors must be available. Defaults to starting with the event and leaving a day early."

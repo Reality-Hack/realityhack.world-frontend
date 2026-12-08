@@ -89,6 +89,7 @@ const AdminRsvpOrganizers = lazy(() => import('@/app/(dashboard)/admin/rsvp/orga
 const AdminApplicationsPage = lazy(() => import('@/app/(dashboard)/admin/applications/ApplicationsPage'))
 
 const AdminInvitesPage = lazy(() => import('@/app/(dashboard)/admin/applications/AdminInvitesPage'))
+const AdminApplicationStatsPage = lazy(() => import('@/app/(dashboard)/admin/applications/ApplicationStatsPage'))
 
 const AdminUsersParticipants = lazy(() => import('@/app/(dashboard)/admin/users/participants/page'));
 const AdminUsersMentors = lazy(() => import('@/app/(dashboard)/admin/users/mentors/page'));
@@ -240,6 +241,7 @@ export const router = createBrowserRouter([
             children: [
               { path: 'applications', element: <AdminApplicationsPage /> },
               { path: 'invites', element: <AdminInvitesPage /> },
+              { path: 'stats', element: <AdminApplicationStatsPage /> },
             ],
           },
 

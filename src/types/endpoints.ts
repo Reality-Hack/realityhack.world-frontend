@@ -23,6 +23,8 @@ import type {
   ApplicationQuestionChoiceRequest,
   ApplicationQuestionRequest,
   ApplicationRequest,
+  ApplicationStatsWeeklyRetrieveParams,
+  ApplicationWeeklyStats,
   ApplicationquestionchoicesListParams,
   ApplicationquestionsListParams,
   ApplicationsListParams,
@@ -183,6 +185,44 @@ import type { ErrorType , BodyType } from '../lib/custom-axios';
 
 
   
+/**
+ * Week-by-week application counts for a focus event compared against other
+events, with running totals and the comparison average.
+ */
+export const applicationStatsWeeklyRetrieve = (
+    params: ApplicationStatsWeeklyRetrieveParams,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<ApplicationWeeklyStats>(
+    {url: `/application-stats/weekly/`, method: 'GET',
+        params
+    },
+    options);
+  }
+
+
+
+export const getApplicationStatsWeeklyRetrieveKey = (params: ApplicationStatsWeeklyRetrieveParams,) => [`/application-stats/weekly/`, ...(params ? [params]: [])] as const;
+
+export type ApplicationStatsWeeklyRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof applicationStatsWeeklyRetrieve>>>
+export type ApplicationStatsWeeklyRetrieveQueryError = ErrorType<unknown>
+
+export const useApplicationStatsWeeklyRetrieve = <TError = ErrorType<unknown>>(
+  params: ApplicationStatsWeeklyRetrieveParams, options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof applicationStatsWeeklyRetrieve>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof customAxios> }
+) => {
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const isEnabled = swrOptions?.enabled !== false
+  const swrKey = swrOptions?.swrKey ?? (() => isEnabled ? getApplicationStatsWeeklyRetrieveKey(params) : null);
+  const swrFn = () => applicationStatsWeeklyRetrieve(params, requestOptions)
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
 /**
  * API endpoint for managing choices for single/multiple choice questions.
  */
