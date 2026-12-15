@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import CustomSelectMultipleTyping, { Option } from './CustomSelectMultipleTyping';
 
 interface SpecialTrackSelectProps {
@@ -12,8 +13,8 @@ interface SpecialTrackSelectProps {
   disabled?: boolean;
 }
 
-export function SpecialTrackSelect({ 
-  selectedTracks, 
+export function SpecialTrackSelect({
+  selectedTracks,
   onChange,
   options,
   limitSelection = true,
@@ -26,27 +27,33 @@ export function SpecialTrackSelect({
 
   const handleSelection = (selected: string[]) => {
     if (selected.length > maxSelections) {
-      setWarning(`Please select up to ${maxSelections} ${type === 'track' ? 'tracks' : 'hardware'} only`);
+      const noun = type === 'track' ? 'track' : 'technology track';
+      const message = `Please select up to ${maxSelections} ${noun}${maxSelections === 1 ? '' : 's'}`;
+      setWarning(message);
+      // The open dropdown covers the inline message, so also surface it as a
+      // larger-than-default toast that's hard to miss.
+      toast.error(message);
       return;
     }
     setWarning('');
     onChange(selected);
   };
 
-  const label = type === 'track' ? 'TOPICS' : 'TECHNOLOGIES';
+  const label = type === 'track' ? 'TRACKS' : 'TECHNOLOGY TRACKS';
 
   return (
     <div className="space-y-2">
       <div className={labelClass}>{label} {limitSelection ? `(Select up to ${maxSelections})` : ''}</div>
-      {warning && <div className="text-lg text-red-400">{warning}</div>}
       <CustomSelectMultipleTyping
         width="100%"
-        label={`Select ${type === 'track' ? 'track' : 'hardware'}`}
+        label={`${type === 'track' ? 'Tracks' : 'Technology Tracks'}`}
         options={options}
         value={selectedTracks}
         onChange={handleSelection}
         disabled={disabled}
       />
+      {/* The over-limit selection is rejected, so this uses the shared error style. */}
+      {warning && <div className="text-red-500 text-sm">{warning}</div>}
     </div>
   );
 }

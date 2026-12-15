@@ -9,9 +9,9 @@ export interface TeamProject {
   /** @maxLength 50 */
   name: string;
   /** @maxLength 200 */
-  repository_location: string;
+  repository_location?: string;
   /** @maxLength 200 */
-  submission_location: string;
+  submission_location?: string;
   /**
    * @maxLength 75
    * @nullable

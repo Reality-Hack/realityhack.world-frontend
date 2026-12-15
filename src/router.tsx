@@ -64,6 +64,9 @@ const AdminEventsApplicationQuestions = lazy(
 const AdminEventsRsvpQuestions = lazy(
   () => import('@/app/(dashboard)/admin/events/[id]/rsvp-questions/page'),
 );
+const AdminEventsTeamFormation = lazy(
+  () => import('@/app/(dashboard)/admin/events/[id]/team-formation/page'),
+);
 const AdminEventsPrizes = lazy(() => import('@/app/(dashboard)/admin/events/[id]/prizes/page'));
 const AdminEventsSponsors = lazy(
   () => import('@/app/(dashboard)/admin/events/[id]/sponsors/page'),
@@ -193,6 +196,7 @@ export const router = createBrowserRouter([
                 element: <AdminEventsApplicationQuestions />,
               },
               { path: 'rsvp-questions', element: <AdminEventsRsvpQuestions /> },
+              { path: 'team-formation', element: <AdminEventsTeamFormation /> },
               { path: 'prizes', element: <AdminEventsPrizes /> },
               { path: 'sponsors', element: <AdminEventsSponsors /> },
             ],

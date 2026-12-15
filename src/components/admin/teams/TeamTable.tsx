@@ -1,4 +1,4 @@
-import { useTeamsList, TeamsListQueryResult } from '@/types/endpoints';
+import { useTeamsList, TeamsListQueryResult, useEventsGetActiveRetrieve } from '@/types/endpoints';
 import Table from '@/components/Table';
 import { ColumnDef, createColumnHelper } from '@tanstack/react-table';
 import { formatDateTime } from '@/app/utils/dateUtils';
@@ -11,6 +11,7 @@ import LinearProgressWithLabel from '@/components/common/AppLinearProgress';
 type MappedTeam = Omit<TeamsListQueryResult[number], 'number'> & {
   number: number | string;
   preparedness_level: number;
+  missing_census_table: boolean;
 };
 
 export default function TeamTable() {
@@ -30,6 +31,9 @@ export default function TeamTable() {
     }
   });
 
+  const { data: activeEvent } = useEventsGetActiveRetrieve();
+  const requireTableForCensus = activeEvent?.require_table_for_census ?? false;
+
   const teamCensusPreparednessLevel: Record<string, number> = useMemo(() => {
     return teams.reduce((acc, team) => {
       // 'census_location_override', 'census_taker_name', 'team_primary_contact'
@@ -40,10 +44,13 @@ export default function TeamTable() {
           field => team.project[field as keyof TeamProject] !== null && team.project[field as keyof TeamProject] !== undefined && team.project[field as keyof TeamProject] !== ''
         ).length;
       }
-      const tableClaim = team.table ? 1 : 0;
-      return { ...acc, [team.id as string]: Math.round((projectCompletion + tableClaim) / 5 * 100) };
+      // The table only counts toward census when the event requires it, and never for Community Hack.
+      const countsTable = requireTableForCensus && !team.community_hack;
+      const tableClaim = countsTable && team.table ? 1 : 0;
+      const totalItems = countsTable ? 5 : 4;
+      return { ...acc, [team.id as string]: Math.round((projectCompletion + tableClaim) / totalItems * 100) };
     }, {});
-  }, [teams]);
+  }, [teams, requireTableForCensus]);
 
   useEffect(() => {
     if (teams.length === 0) {
@@ -54,11 +61,12 @@ export default function TeamTable() {
     const mapped = teams.map(team => ({
       ...team,
       preparedness_level: teamCensusPreparednessLevel[team.id as string],
+      missing_census_table: requireTableForCensus && !team.community_hack && !team.table,
       number: team.number ?? '—'
     }));
     setMappedTeams(mapped);
     setIsMappingTeams(false);
-  }, [teams, teamCensusPreparednessLevel]);
+  }, [teams, teamCensusPreparednessLevel, requireTableForCensus]);
 
   const columnHelper = createColumnHelper<MappedTeam>();
   const columns = useMemo<ColumnDef<MappedTeam, any>[]>(
@@ -89,7 +97,14 @@ export default function TeamTable() {
       }),
       columnHelper.accessor('preparedness_level', {
         header: () => 'CensusPreparedness',
-        cell: info => <LinearProgressWithLabel progress={info.getValue()} />
+        cell: info => (
+          <div className="flex flex-col gap-1">
+            <LinearProgressWithLabel progress={info.getValue()} />
+            {info.row.original.missing_census_table && (
+              <span className="text-xs text-amber-600">No table</span>
+            )}
+          </div>
+        )
       }),
       columnHelper.accessor('created_at', {
         header: () => 'Created On',

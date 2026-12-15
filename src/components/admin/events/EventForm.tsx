@@ -163,7 +163,6 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
     event?.parent_consent_form_url ?? '',
   );
   const [discountsPageUrl, setDiscountsPageUrl] = useState(event?.discounts_page_url ?? '');
-
   const { trigger: createEvent, isMutating: isCreating } = useEventsCreate();
   const { trigger: updateEvent, isMutating: isUpdating } = useEventsPartialUpdate(event?.id ?? '');
   const isMutating = isCreating || isUpdating;

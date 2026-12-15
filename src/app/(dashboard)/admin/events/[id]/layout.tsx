@@ -55,6 +55,11 @@ function AdminEventDetailLayoutContent({
             title="Event Details"
           />
           <Tab
+            href={`${basePath}/team-formation`}
+            isSelected={pathname === `${basePath}/team-formation`}
+            title="Team Formation and Census"
+          />
+          <Tab
             href={`${basePath}/application-questions`}
             isSelected={pathname === `${basePath}/application-questions`}
             title="Application Questions"

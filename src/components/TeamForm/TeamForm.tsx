@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession } from '@/auth/client';
 import { toast } from 'sonner';
 import {
-  TextField, Autocomplete, Checkbox, FormControlLabel, 
+  TextField, Autocomplete, Checkbox, FormControlLabel,
   Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle,
 } from '@mui/material';
 import { useSpecialTracks } from '@/hooks/useSpecialTracks';
@@ -30,6 +30,7 @@ import {
   useTeamsDestroy,
   useTablesList,
   useTeamsList,
+  useEventsGetActiveRetrieve,
 } from '@/types/endpoints';
 import type { ProjectRequest } from '@/types/models';
 import type { TeamOperationResult } from '@/types/types2';
@@ -80,8 +81,6 @@ export interface TeamFormProps {
   onCancel?: () => void;
 }
 
-const isSpecialTracksEnabled = import.meta.env.VITE_SPECIAL_TRACKS_ENABLED === 'true';
-
 const EMPTY_FORM: TeamFormData = {
   name: '',
   devpost: '',
@@ -120,14 +119,11 @@ export function TeamForm({
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [tableOptions, setTableOptions] = useState<Table[] | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Non-blocking notices shown inline; they never prevent saving.
+  const [warnings, setWarnings] = useState<Record<string, string>>({});
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const formInitializedRef = useRef(false);
   const [isFormReady, setIsFormReady] = useState(isCreateMode);
-
-  const canEditSpecialTracks = useMemo(
-    () => isAdminView || isSpecialTracksEnabled,
-    [isAdminView]
-  );
 
   const requestConfig = useMemo(
     () => ({ swr: { enabled: !!session?.access_token } }),
@@ -135,6 +131,18 @@ export function TeamForm({
   );
 
   const { tracks, hardwareTracks, isLoading: isTracksLoading } = useSpecialTracks();
+  const { data: activeEvent } = useEventsGetActiveRetrieve();
+  // Pencils down locks table, project name, tracks, and special categories for participants;
+  // admins can still edit.
+  const isPencilsDown = !isAdminView && (activeEvent?.pencils_down ?? false);
+  const maxTeamTracks = activeEvent?.max_team_tracks ?? 1;
+  const maxTeamTechnologyTracks = activeEvent?.max_team_technology_tracks ?? 3;
+  // Registration blocks creating a team without a table; census only flags it.
+  // Community Hack teams never need a table.
+  const tableRequired = isCreateMode && !formData.communityHack
+    && (activeEvent?.require_table_for_registration ?? false);
+  const tableMissingForCensus = !isCreateMode && !formData.communityHack
+    && (activeEvent?.require_table_for_census ?? false) && !formData.tableId;
   const { data: tables, isLoading: isTablesLoading, mutate: mutateTables } = useTablesList({}, requestConfig);
   const { data: teams, isLoading: isTeamsLoading } = useTeamsList({}, {
     swr: { enabled: !!session?.access_token && isAdminView },
@@ -165,9 +173,9 @@ export function TeamForm({
     }
   }, [tables, teamData?.table?.id]);
 
-  const shouldValidateProject = useMemo(() => {
-    return !!teamData?.project || !!formData.projectName || !!formData.description || !!formData.github || !!formData.devpost;
-  }, [teamData?.project, formData.projectName]);
+  // Project fields are only validated (and sent) once any of them has data.
+  const hasProjectData = !!teamData?.project || !!formData.projectName
+    || !!formData.description || !!formData.github || !!formData.devpost;
 
   // One-time initialization for edit mode — runs once all async data is ready
   useEffect(() => {
@@ -235,39 +243,45 @@ export function TeamForm({
     updateFormData('selectedTable', mappedTable || null);
   }, [updateFormData]);
 
-  const validateBaseForm = useCallback((): boolean => {
+  /**
+   * Validates the form, updates inline errors and warnings, and returns the
+   * blocking errors found. Warnings are shown but don't block saving.
+   */
+  const validateBaseForm = useCallback((): Record<string, string> => {
     const newErrors: Record<string, string> = {};
-    let isValid = true;
-    if (!formData.name.trim()) { newErrors.name = 'Please enter a team name'; isValid = false; }
-    if (formData.attendees.length > 5) { newErrors.attendees = 'Teams cannot have more than five members'; isValid = false; }
-
-    if (!isCreateMode) {
-      if (!formData.selectedTable) { newErrors.selectedTable = 'Please select a table'; isValid = false; }
-      if (!teamId) { newErrors.teamId = 'No team ID found'; isValid = false; }
+    const newWarnings: Record<string, string> = {};
+    if (!formData.name.trim()) newErrors.name = 'Please enter a team name';
+    // Community Hack teams have no size cap; all other teams max out at five.
+    if (!formData.communityHack && formData.attendees.length > 5) {
+      newErrors.attendees = 'Teams cannot have more than five members unless they are in Community Hack';
     }
-    
-    if (shouldValidateProject) {
-      if (!formData.projectName.trim()) { newErrors.projectName = 'Please enter a project name'; isValid = false; }
-      if (!formData.description.trim()) { newErrors.description = 'Please enter a project description'; isValid = false; }
-      if (!formData.github.trim()) { newErrors.github = 'Please enter a GitHub URL'; isValid = false; }
-      if (!formData.devpost.trim()) { newErrors.devpost = 'Please enter a DevPost URL'; isValid = false; }
-      if (!formData.github.trim().startsWith('https://')) {
-        newErrors.github = 'GitHub URL must start with http:// or https://';
-        isValid = false;
+    if (tableRequired && !formData.tableId) newErrors.selectedTable = 'Please select a table';
+    if (!isCreateMode && !teamId) newErrors.teamId = 'No team ID found';
+
+    if (hasProjectData) {
+      if (!formData.projectName.trim()) newErrors.projectName = 'Please enter a project name';
+      if (!formData.description.trim()) newErrors.description = 'Please enter a project description';
+      if (!formData.github.trim()) {
+        newWarnings.github = 'No GitHub URL yet. Add one before submission.';
+      } else if (!formData.github.trim().startsWith('https://')) {
+        newErrors.github = 'GitHub URL must start with https://';
       }
-      if (!formData.devpost.trim().startsWith('https://')) {
-        newErrors.devpost = 'DevPost URL must start with http:// or https://';
-        isValid = false;
+      if (!formData.devpost.trim()) {
+        newWarnings.devpost = 'No DevPost URL yet. Add one before submission.';
+      } else if (!formData.devpost.trim().startsWith('https://')) {
+        newErrors.devpost = 'DevPost URL must start with https://';
       }
     }
     setErrors(newErrors);
-    return isValid;
-  }, [formData]);
+    setWarnings(newWarnings);
+    return newErrors;
+  }, [formData, tableRequired, isCreateMode, teamId, hasProjectData]);
 
   const handleReset = useCallback(() => {
     if (originalData) {
       setFormData(originalData);
       setErrors({});
+      setWarnings({});
     }
   }, [originalData]);
 
@@ -285,17 +299,18 @@ export function TeamForm({
   }, [deleteMutation, onSuccess, onError, router]);
 
   const handleSaveChanges = async (): Promise<void> => {
-    const isValid = validateBaseForm();
-    if (!isValid) {
+    // Use the returned errors, not `errors` state, which hasn't re-rendered yet.
+    const messages = Object.values(validateBaseForm()).filter(Boolean);
+    if (messages.length > 0) {
       toast.error(
         <ul className="list-disc pl-4 space-y-1 text-left">
-          {Object.values(errors).filter(Boolean).map((msg, i) => (
+          {messages.map((msg, i) => (
             <li key={i}>{msg}</li>
           ))}
         </ul>
       );
       return;
-    };
+    }
     if (isAdminView) {
       const participantTeams = formData.attendees
         .map(attendee => {
@@ -323,19 +338,23 @@ export function TeamForm({
         const result = await createMutation.trigger({
           name: formData.name,
           attendees: formData.attendees.map(a => a.id),
-          table: formData.selectedTable?.id || null,
+          table: formData.tableId || null,
+          community_hack: formData.communityHack,
         } as TeamCreateRequest);
         toast.success('Team created successfully');
         mutateTables();
         onSuccess?.(result as TeamOperationResult);
       } else {
-        const tableRequest: TableRequestWithId = {
-          id: formData.selectedTable!.id,
-          number: formData.selectedTable!.number,
-          location: formData.selectedTable!.location as LocationRequest,
-        };
+        // Send null when no table is selected so clearing the field removes the team's table.
+        const tableRequest: TableRequestWithId | null = formData.tableId && formData.selectedTable
+          ? {
+            id: formData.selectedTable.id,
+            number: formData.selectedTable.number,
+            location: formData.selectedTable.location as LocationRequest,
+          }
+          : null;
 
-        const project = shouldValidateProject ? {
+        const project = hasProjectData ? {
           name: formData.projectName,
             description: formData.description,
             repository_location: formData.github,
@@ -395,7 +414,6 @@ export function TeamForm({
   if (!isFormReady) {
     return (
       <div className="flex flex-col items-start">
-        <h1 className="text-md text-[#4D97E8] font-semibold">MANAGE TEAM</h1>
         <div className="mt-4 text-gray-600">Transforming data...</div>
       </div>
     );
@@ -405,14 +423,23 @@ export function TeamForm({
     return <span className="text-red-500 text-sm mt-1">{error}</span>;
   };
 
+  const renderWarning = (warning: string) => {
+    return <span className="text-amber-600 text-sm mt-1">{warning}</span>;
+  };
+
   return (
     <>
       {!isCreateMode && (
         <>
-          <h1 className="text-md text-[#4D97E8] font-semibold">MANAGE TEAM</h1>
           <div className="text-xs/8 mb-8 md:mb-4 text-gray-800">
-            Please note: all fields are required for submission. You can use placeholder URLs for DevPost and GitHub if you don't have one yet.
+            Please note: all fields are required for submission. You can save without DevPost and GitHub URLs and add them later.
           </div>
+          {isPencilsDown && (
+            <div className="text-amber-600 text-sm mb-4">
+              Pencils down: table, project name, tracks, and special categories can no longer be
+              changed. Contact an organizer if something needs to be updated˝.
+            </div>
+          )}
         </>
       )}
 
@@ -439,7 +466,7 @@ export function TeamForm({
               onChange={e => updateFormData('devpost', e.target.value)}
               placeholder="DevPost URL"
             />
-            {errors.devpost && renderError(errors.devpost)}
+            {errors.devpost ? renderError(errors.devpost) : warnings.devpost && renderWarning(warnings.devpost)}
           </div>
 
           <div className="flex flex-col mb-4 w-full ">
@@ -451,7 +478,7 @@ export function TeamForm({
               onChange={e => updateFormData('github', e.target.value)}
               placeholder="GitHub URL"
             />
-            {errors.github && renderError(errors.github)}
+            {errors.github ? renderError(errors.github) : warnings.github && renderWarning(warnings.github)}
           </div>
         </>
       )}
@@ -464,17 +491,38 @@ export function TeamForm({
             handleTableChange(newValue);
           }}
           options={tableOptions}
+          disabled={isPencilsDown}
           getOptionLabel={option => getTableLabel(option)}
           getOptionKey={option => option?.id ?? ''}
           isOptionEqualToValue={(a, b) => a?.id === b?.id}
           renderInput={params => (
             <>
-              <label className="text-xs/8">TABLE</label>
+              <label className="text-xs/8">TABLE{tableRequired ? '' : ' (OPTIONAL)'}</label>
               <TextField {...params} size="small" className="w-1/2" />
             </>
           )}
         />) : <Loader size="h-12" loadingText="Loading tables..." />}
         {errors.selectedTable && renderError(errors.selectedTable)}
+        {!errors.selectedTable && tableMissingForCensus && (
+          <span className="text-amber-600 text-sm">
+            No table assigned. This event requires a table for census.
+          </span>
+        )}
+        {isCreateMode && (
+          // Set at creation so Community Hack teams can register without a table;
+          // after that it's edited with the other special categories below.
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={formData.communityHack}
+                onChange={(e) => updateFormData('communityHack', e.target.checked)}
+                size="small"
+              />
+            }
+            label="Community Hack (no table needed)"
+            slotProps={{ typography: { className: 'text-sm' } }}
+          />
+        )}
       </div>
 
       {!isCreateMode && (
@@ -486,6 +534,7 @@ export function TeamForm({
             value={formData.projectName}
             onChange={e => updateFormData('projectName', e.target.value)}
             placeholder="Project Name"
+            disabled={isPencilsDown}
           />
           <TextAreaInput
             value={formData.description}
@@ -507,26 +556,24 @@ export function TeamForm({
               selectedTracks={formData.selectedTracks}
               onChange={(selectedTracks: string[]) => updateFormData('selectedTracks', selectedTracks)}
               options={tracks}
-              maxSelections={1}
+              maxSelections={maxTeamTracks}
               limitSelection={false}
               labelClass="text-xs/8"
               type="track"
-              disabled={!canEditSpecialTracks}
+              disabled={isPencilsDown}
             />
-            {errors.selectedTracks && renderError(errors.selectedTracks)}
           </div>
           <div className="flex flex-col mb-4 w-full ">
             <SpecialTrackSelect
               selectedTracks={formData.selectedHardware}
               onChange={(selectedHardware: string[]) => updateFormData('selectedHardware', selectedHardware)}
               options={hardwareTracks}
-              maxSelections={3}
+              maxSelections={maxTeamTechnologyTracks}
               limitSelection={false}
               labelClass="text-xs/8"
               type="hardware"
-              disabled={!canEditSpecialTracks}
+              disabled={isPencilsDown}
             />
-            {errors.selectedHardware && renderError(errors.selectedHardware)}
           </div>
           <div className="flex flex-col mb-4 w-full">
             <label className="text-xs/8 mb-2">SPECIAL CATEGORIES</label>
@@ -537,36 +584,36 @@ export function TeamForm({
                     checked={formData.hardwareHack}
                     onChange={(e) => updateFormData('hardwareHack', e.target.checked)}
                     size="small"
+                    disabled={isPencilsDown}
                   />
                 }
                 label="Hardware Hack"
                 slotProps={{ typography: { className: 'text-sm' } }}
               />
-              {errors.hardwareHack && renderError(errors.hardwareHack)}
               <FormControlLabel
                 control={
                   <Checkbox
                     checked={formData.startupHack}
                     onChange={(e) => updateFormData('startupHack', e.target.checked)}
                     size="small"
+                    disabled={isPencilsDown}
                   />
                 }
                 label="Founders Lab"
                 slotProps={{ typography: { className: 'text-sm' } }}
               />
-              {errors.startupHack && renderError(errors.startupHack)}
               <FormControlLabel
                 control={
                   <Checkbox
                     checked={formData.communityHack}
                     onChange={(e) => updateFormData('communityHack', e.target.checked)}
                     size="small"
+                    disabled={isPencilsDown}
                   />
                 }
                 label="Community Hack"
                 slotProps={{ typography: { className: 'text-sm' } }}
               />
-                {errors.communityHack && renderError(errors.communityHack)}
             </div>
           </div>
         </>

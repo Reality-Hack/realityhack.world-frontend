@@ -23,6 +23,8 @@ interface AuthContextType extends RoleFlags {
   pathname: string;
   user: AttendeeDetail | null;
   isLoading: boolean;
+  /** Refetches the current user, e.g. when their team membership may have changed server-side. */
+  refreshUser: () => Promise<void>;
   isSponsor: boolean;
   isMentor: boolean;
   isParticipant: boolean;
@@ -89,13 +91,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     [capabilities],
   );
 
-  const { data: userData, isLoading: isLoadingUser } = useMeRetrieve({
+  const { data: userData, isLoading: isLoadingUser, mutate: mutateUser } = useMeRetrieve({
     swr: {
       enabled: !!session?.access_token
     },
   });
 
   const isLoading = status === 'loading' || isLoadingUser;
+  const refreshUser = useCallback(async (): Promise<void> => {
+    await mutateUser();
+  }, [mutateUser]);
 
   const contextValue: AuthContextType = {
     session,
@@ -103,6 +108,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     pathname,
     user: userData ?? null,
     isLoading,
+    refreshUser,
     isAdmin: isAdmin ?? false,
     isSponsor: isSponsor ?? false,
     isMentor: isMentor ?? false,

@@ -161,11 +161,6 @@ export interface PatchedApplicationRequest {
    */
   experience_contribution?: string | null;
   /**
-   * @maxLength 2000
-   * @nullable
-   */
-  theme_essay_follow_up?: string | null;
-  /**
    * @minLength 1
    * @maxLength 20
    * @nullable

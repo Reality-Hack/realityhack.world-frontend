@@ -23,21 +23,15 @@ export interface ProjectRequest {
    * @maxLength 50
    */
   name: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  repository_location: string;
+  /** @maxLength 200 */
+  repository_location?: string;
   /**
    * @minLength 1
    * @maxLength 1000
    */
   description: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  submission_location: string;
+  /** @maxLength 200 */
+  submission_location?: string;
   /** @nullable */
   team?: string | null;
   /**

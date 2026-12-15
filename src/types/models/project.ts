@@ -22,11 +22,11 @@ export interface Project {
   /** @maxLength 50 */
   name: string;
   /** @maxLength 200 */
-  repository_location: string;
+  repository_location?: string;
   /** @maxLength 1000 */
   description: string;
   /** @maxLength 200 */
-  submission_location: string;
+  submission_location?: string;
   /** @nullable */
   team?: string | null;
   readonly created_at?: string;

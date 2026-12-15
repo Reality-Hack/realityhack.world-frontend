@@ -10,16 +10,10 @@ export interface TeamProjectRequest {
    * @maxLength 50
    */
   name: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  repository_location: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  submission_location: string;
+  /** @maxLength 200 */
+  repository_location?: string;
+  /** @maxLength 200 */
+  submission_location?: string;
   /**
    * @maxLength 75
    * @nullable

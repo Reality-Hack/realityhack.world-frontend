@@ -119,6 +119,7 @@ export const TextInput: React.FC<{
   valid?: boolean;
   required?: boolean;
   other?: boolean;
+  disabled?: boolean;
   children?: React.ReactNode;
 }> = ({
   name,
@@ -132,6 +133,7 @@ export const TextInput: React.FC<{
   valid = true,
   required = false,
   other = false,
+  disabled = false,
   children
 }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -165,6 +167,10 @@ export const TextInput: React.FC<{
     style += 'text-themelight border-gray-300 ';
   }
 
+  if (disabled) {
+    style += 'bg-gray-100 text-gray-500 cursor-not-allowed pointer-events-none ';
+  }
+
   return (
     <div className="relative w-full mb-6">
       <p>{children}</p>
@@ -177,6 +183,7 @@ export const TextInput: React.FC<{
         onFocus={handleInputFocus}
         onBlur={handleInputBlur}
         required={required}
+        disabled={disabled}
         className={style}
         autoComplete="off"
       />

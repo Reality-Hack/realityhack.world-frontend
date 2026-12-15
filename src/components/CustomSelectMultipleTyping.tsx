@@ -13,6 +13,7 @@ export interface CustomSelectMultipleProps {
   disabled?: boolean;
   width?: string;
   height?: string;
+  placeholderOverride?: string;
 }
 
 export default function CustomSelectMultipleTyping({
@@ -22,6 +23,7 @@ export default function CustomSelectMultipleTyping({
   onChange,
   disabled,
   width,
+  placeholderOverride
 }: CustomSelectMultipleProps) {
   return (
     <Select
@@ -29,7 +31,7 @@ export default function CustomSelectMultipleTyping({
     style={{
       width: width || 200,
     }}
-    placeholder={`Search to Select ${label}`}
+    placeholder={placeholderOverride || `Search to Select ${label}`}
     optionFilterProp="children"
     filterOption={(input, option) =>
       (String(option?.label).toLowerCase() ?? '').includes(String(input).toLowerCase())

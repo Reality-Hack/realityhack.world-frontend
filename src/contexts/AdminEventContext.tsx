@@ -162,6 +162,9 @@ export function AdminEventProvider({
   );
 }
 
+/** Context handler for the Admin Event Pages which includes data
+ * we don't want to expose via HTTP request
+ */
 export function useAdminEvent(): AdminEventContextType {
   const context = useContext(AdminEventContext);
   if (!context) {

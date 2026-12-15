@@ -11,7 +11,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <SessionProviderWrapper>
       <EventsProvider>
-        <Toaster position="top-left" richColors={true} />
+        <Toaster
+          position="top-left"
+          richColors={true}
+          // App-wide toast sizing; the sonner default is small and easy to miss.
+          toastOptions={{ style: { fontSize: '1rem', padding: '16px 20px' } }}
+        />
         <RouterProvider router={router} />
       </EventsProvider>
     </SessionProviderWrapper>
