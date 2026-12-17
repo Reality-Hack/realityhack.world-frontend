@@ -41,6 +41,9 @@ import type {
   AttendeeRequest,
   AttendeepreferencesListParams,
   AttendeesListParams,
+  Connection,
+  ConnectionCreateRequest,
+  ConnectionsListParams,
   DestinyTeam,
   DestinyTeamAttendeeVibe,
   DestinyTeamAttendeeVibeRequest,
@@ -48,6 +51,7 @@ import type {
   DestinyTeamUpdateRequest,
   DestinyteamattendeevibesListParams,
   DestinyteamsListParams,
+  DirectoryCard,
   DiscordUsernameRole,
   Event,
   EventDestinyHardware,
@@ -99,12 +103,15 @@ import type {
   MentorHelpRequestRequest,
   MentorhelprequestsListParams,
   MentorhelprequestshistoryListParams,
+  PaginatedConnectionList,
+  PaginatedDirectoryCardList,
   PatchedApplicationQuestionChoiceRequest,
   PatchedApplicationQuestionRequest,
   PatchedApplicationRequest,
   PatchedAttendeePatchRequest,
   PatchedAttendeePreferenceRequest,
   PatchedAttendeeRSVPRequest,
+  PatchedConnectionUpdateRequest,
   PatchedDestinyTeamAttendeeVibeRequest,
   PatchedDestinyTeamUpdateRequest,
   PatchedEventDestinyHardwareRequest,
@@ -126,6 +133,7 @@ import type {
   PatchedSponsorEventEngagementRequest,
   PatchedSponsorRequest,
   PatchedTableRequest,
+  PatchedTeamFormationProfileRequest,
   PatchedTeamUpdateRequest,
   PatchedWorkshopAttendeeRequest,
   PatchedWorkshopRequest,
@@ -159,6 +167,8 @@ import type {
   TeamCreate,
   TeamCreateRequest,
   TeamDetail,
+  TeamFormationDirectoryListParams,
+  TeamFormationProfile,
   TeamRequest,
   TeamUpdate,
   TeamsListParams,
@@ -180,7 +190,11 @@ import { customAxios } from '../lib/custom-axios';
 import type { ErrorType , BodyType } from '../lib/custom-axios';
 
 
-  
+  type AwaitedInput<T> = PromiseLike<T> | T;
+
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
+
   type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
@@ -1619,6 +1633,171 @@ export const useAuthTokenVerifyCreate = <TError = ErrorType<unknown>>(
 
   const swrKey = swrOptions?.swrKey ?? getAuthTokenVerifyCreateMutationKey();
   const swrFn = getAuthTokenVerifyCreateMutationFetcher(requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * The requesting attendee's personal contacts for the active event.
+ */
+export const connectionsList = (
+    params?: ConnectionsListParams,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<PaginatedConnectionList>(
+    {url: `/connections/`, method: 'GET',
+        params
+    },
+    options);
+  }
+
+
+
+export const getConnectionsListKey = (params?: ConnectionsListParams,) => [`/connections/`, ...(params ? [params]: [])] as const;
+
+export type ConnectionsListQueryResult = NonNullable<Awaited<ReturnType<typeof connectionsList>>>
+export type ConnectionsListQueryError = ErrorType<unknown>
+
+export const useConnectionsList = <TError = ErrorType<unknown>>(
+  params?: ConnectionsListParams, options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof connectionsList>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof customAxios> }
+) => {
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const isEnabled = swrOptions?.enabled !== false
+  const swrKey = swrOptions?.swrKey ?? (() => isEnabled ? getConnectionsListKey(params) : null);
+  const swrFn = () => connectionsList(params, requestOptions)
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * Add someone to your contacts. Adding someone already there returns the existing entry.
+ */
+export const connectionsCreate = (
+    connectionCreateRequest: BodyType<ConnectionCreateRequest>,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<Connection>(
+    {url: `/connections/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: connectionCreateRequest
+    },
+    options);
+  }
+
+
+
+export const getConnectionsCreateMutationFetcher = ( options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, { arg }: { arg: ConnectionCreateRequest }): Promise<Connection> => {
+    return connectionsCreate(arg, options);
+  }
+}
+export const getConnectionsCreateMutationKey = () => [`/connections/`] as const;
+
+export type ConnectionsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof connectionsCreate>>>
+export type ConnectionsCreateMutationError = ErrorType<unknown>
+
+export const useConnectionsCreate = <TError = ErrorType<unknown>>(
+   options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof connectionsCreate>>, TError, Key, ConnectionCreateRequest, Awaited<ReturnType<typeof connectionsCreate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getConnectionsCreateMutationKey();
+  const swrFn = getConnectionsCreateMutationFetcher(requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * The requesting attendee's personal contacts for the active event.
+ */
+export const connectionsPartialUpdate = (
+    id: string,
+    patchedConnectionUpdateRequest: BodyType<PatchedConnectionUpdateRequest>,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<Connection>(
+    {url: `/connections/${id}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedConnectionUpdateRequest
+    },
+    options);
+  }
+
+
+
+export const getConnectionsPartialUpdateMutationFetcher = (id: string, options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, { arg }: { arg: PatchedConnectionUpdateRequest }): Promise<Connection> => {
+    return connectionsPartialUpdate(id, arg, options);
+  }
+}
+export const getConnectionsPartialUpdateMutationKey = (id: string,) => [`/connections/${id}/`] as const;
+
+export type ConnectionsPartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof connectionsPartialUpdate>>>
+export type ConnectionsPartialUpdateMutationError = ErrorType<unknown>
+
+export const useConnectionsPartialUpdate = <TError = ErrorType<unknown>>(
+  id: string, options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof connectionsPartialUpdate>>, TError, Key, PatchedConnectionUpdateRequest, Awaited<ReturnType<typeof connectionsPartialUpdate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getConnectionsPartialUpdateMutationKey(id);
+  const swrFn = getConnectionsPartialUpdateMutationFetcher(id, requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * The requesting attendee's personal contacts for the active event.
+ */
+export const connectionsDestroy = (
+    id: string,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<void>(
+    {url: `/connections/${id}/`, method: 'DELETE'
+    },
+    options);
+  }
+
+
+
+export const getConnectionsDestroyMutationFetcher = (id: string, options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, __: { arg: Arguments }): Promise<void> => {
+    return connectionsDestroy(id, options);
+  }
+}
+export const getConnectionsDestroyMutationKey = (id: string,) => [`/connections/${id}/`] as const;
+
+export type ConnectionsDestroyMutationResult = NonNullable<Awaited<ReturnType<typeof connectionsDestroy>>>
+export type ConnectionsDestroyMutationError = ErrorType<unknown>
+
+export const useConnectionsDestroy = <TError = ErrorType<unknown>>(
+  id: string, options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof connectionsDestroy>>, TError, Key, Arguments, Awaited<ReturnType<typeof connectionsDestroy>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getConnectionsDestroyMutationKey(id);
+  const swrFn = getConnectionsDestroyMutationFetcher(id, requestOptions);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions)
 
@@ -7027,6 +7206,162 @@ export const useTablesDestroy = <TError = ErrorType<unknown>>(
 
   const swrKey = swrOptions?.swrKey ?? getTablesDestroyMutationKey(id);
   const swrFn = getTablesDestroyMutationFetcher(id, requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * People in the active event who chose to be listed, excluding the requester.
+
+There is no browse-everyone view: without a search or filter the result is
+empty.
+ */
+export const teamFormationDirectoryList = (
+    params?: TeamFormationDirectoryListParams,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<PaginatedDirectoryCardList>(
+    {url: `/team-formation/directory/`, method: 'GET',
+        params
+    },
+    options);
+  }
+
+
+
+export const getTeamFormationDirectoryListKey = (params?: TeamFormationDirectoryListParams,) => [`/team-formation/directory/`, ...(params ? [params]: [])] as const;
+
+export type TeamFormationDirectoryListQueryResult = NonNullable<Awaited<ReturnType<typeof teamFormationDirectoryList>>>
+export type TeamFormationDirectoryListQueryError = ErrorType<unknown>
+
+export const useTeamFormationDirectoryList = <TError = ErrorType<unknown>>(
+  params?: TeamFormationDirectoryListParams, options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof teamFormationDirectoryList>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof customAxios> }
+) => {
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const isEnabled = swrOptions?.enabled !== false
+  const swrKey = swrOptions?.swrKey ?? (() => isEnabled ? getTeamFormationDirectoryListKey(params) : null);
+  const swrFn = () => teamFormationDirectoryList(params, requestOptions)
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * One person's card, e.g. after scanning their badge. Works whether or not
+they are listed in the directory.
+ */
+export const teamFormationPeopleRetrieve = (
+    attendeeId: string,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<DirectoryCard>(
+    {url: `/team-formation/people/${attendeeId}/`, method: 'GET'
+    },
+    options);
+  }
+
+
+
+export const getTeamFormationPeopleRetrieveKey = (attendeeId: string,) => [`/team-formation/people/${attendeeId}/`] as const;
+
+export type TeamFormationPeopleRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof teamFormationPeopleRetrieve>>>
+export type TeamFormationPeopleRetrieveQueryError = ErrorType<unknown>
+
+export const useTeamFormationPeopleRetrieve = <TError = ErrorType<unknown>>(
+  attendeeId: string, options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof teamFormationPeopleRetrieve>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof customAxios> }
+) => {
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const isEnabled = swrOptions?.enabled !== false && !!(attendeeId)
+  const swrKey = swrOptions?.swrKey ?? (() => isEnabled ? getTeamFormationPeopleRetrieveKey(attendeeId) : null);
+  const swrFn = () => teamFormationPeopleRetrieve(attendeeId, requestOptions)
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * The requesting attendee's directory settings for the active event.
+ */
+export const teamFormationProfileMeRetrieve = (
+    
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<TeamFormationProfile>(
+    {url: `/team-formation/profile/me/`, method: 'GET'
+    },
+    options);
+  }
+
+
+
+export const getTeamFormationProfileMeRetrieveKey = () => [`/team-formation/profile/me/`] as const;
+
+export type TeamFormationProfileMeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof teamFormationProfileMeRetrieve>>>
+export type TeamFormationProfileMeRetrieveQueryError = ErrorType<unknown>
+
+export const useTeamFormationProfileMeRetrieve = <TError = ErrorType<unknown>>(
+   options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof teamFormationProfileMeRetrieve>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof customAxios> }
+) => {
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const isEnabled = swrOptions?.enabled !== false
+  const swrKey = swrOptions?.swrKey ?? (() => isEnabled ? getTeamFormationProfileMeRetrieveKey() : null);
+  const swrFn = () => teamFormationProfileMeRetrieve(requestOptions)
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * Update directory settings. `overrides`, when sent, replaces the stored overrides. Omit a field (or send null) to use the RSVP value; send an empty string to show nothing for it.
+ */
+export const teamFormationProfileMePartialUpdate = (
+    patchedTeamFormationProfileRequest: BodyType<PatchedTeamFormationProfileRequest>,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<TeamFormationProfile>(
+    {url: `/team-formation/profile/me/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedTeamFormationProfileRequest
+    },
+    options);
+  }
+
+
+
+export const getTeamFormationProfileMePartialUpdateMutationFetcher = ( options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, { arg }: { arg: PatchedTeamFormationProfileRequest }): Promise<TeamFormationProfile> => {
+    return teamFormationProfileMePartialUpdate(arg, options);
+  }
+}
+export const getTeamFormationProfileMePartialUpdateMutationKey = () => [`/team-formation/profile/me/`] as const;
+
+export type TeamFormationProfileMePartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof teamFormationProfileMePartialUpdate>>>
+export type TeamFormationProfileMePartialUpdateMutationError = ErrorType<unknown>
+
+export const useTeamFormationProfileMePartialUpdate = <TError = ErrorType<unknown>>(
+   options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof teamFormationProfileMePartialUpdate>>, TError, Key, PatchedTeamFormationProfileRequest, Awaited<ReturnType<typeof teamFormationProfileMePartialUpdate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getTeamFormationProfileMePartialUpdateMutationKey();
+  const swrFn = getTeamFormationProfileMePartialUpdateMutationFetcher(requestOptions);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions)
 

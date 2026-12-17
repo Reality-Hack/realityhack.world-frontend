@@ -64,7 +64,7 @@ const NAV_ITEM_DEFINITIONS: readonly NavItemDefinition[] = [
     capability: 'workshops.view',
   },
   {
-    href: '/team-formation/hackers-met',
+    href: '/team-formation/find',
     title: 'Team Formation',
     icon: '/icons/dashboard/team.svg',
     capability: 'teamFormation.view',

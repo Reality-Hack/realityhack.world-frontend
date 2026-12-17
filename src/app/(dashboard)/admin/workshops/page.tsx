@@ -11,6 +11,7 @@ import QRCodeReader from '@/components/admin/QRCodeReader';
 import { Alert, Box, Modal } from '@mui/material';
 import { useSession } from '@/auth/client';
 import { useEffect, useState } from 'react';
+import { participationClassLabel } from '@/lib/participationLabels';
 
 export default function Checkin() {
   const [attendees, setAttendees] = useState<[]>([]);
@@ -237,28 +238,6 @@ export default function Checkin() {
     setShowSuccessAlert(true);
   };
 
-  const getParticipationClassName = (code: string) => {
-    switch (code) {
-      case 'P':
-        return 'Hacker';
-      case 'M':
-        return 'Mentor';
-      case 'J':
-        return 'Judge';
-      case 'S':
-        return 'Sponsor';
-      case 'V':
-        return 'Volunteer';
-      case 'O':
-        return 'Organizer';
-      case 'G':
-        return 'Guardian';
-      case 'E':
-        return 'Media';
-      default:
-        return '';
-    }
-  };
 
   const handleWorkshopChange = (selectedOption: any) => {
     setSelectedWorkshop(selectedOption);
@@ -360,7 +339,7 @@ export default function Checkin() {
                         {attendeeDetails.firstName} {attendeeDetails.lastName}
                       </p>
                       <div className="w-fit h-5 px-2 bg-neutral-800 rounded-[5px] flex justify-center items-center text-xs mt-2 text-white">
-                        {getParticipationClassName(
+                        {participationClassLabel(
                           attendeeDetails.participationClass
                         )}
                       </div>

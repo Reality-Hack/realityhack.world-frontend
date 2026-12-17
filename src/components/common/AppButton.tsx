@@ -6,9 +6,16 @@ type AppButtonProps = {
   disabled?: boolean;
   className?: string;
   size?: 'xs' | 'small' | 'medium' | 'large';
+  /** primary: filled purple (default). secondary: outlined, for cancel/discard-style actions. */
+  variant?: 'primary' | 'secondary';
 }
 
-export default function AppButton({ children, onClick, disabled, className, size = 'medium' }: AppButtonProps) {
+const VARIANT_CLASSES = {
+  primary: 'text-white bg-[#40337F] hover:opacity-90',
+  secondary: 'text-[#40337F] bg-white border border-[#40337F] hover:bg-gray-50',
+};
+
+export default function AppButton({ children, onClick, disabled, className, size = 'medium', variant = 'primary' }: AppButtonProps) {
   const width = useMemo(() => {
     if (size === 'xs') {
       return 'w-24 md:w-32';
@@ -36,7 +43,7 @@ export default function AppButton({ children, onClick, disabled, className, size
   }, [size]);
 
   return (
-    <button className={`flex flex-row px-3 text-sm font-medium text-white bg-[#40337F] rounded hover:opacity-90 justify-center items-center ${height} ${width} ${className}`} onClick={onClick} disabled={disabled}>
+    <button type="button" className={`flex flex-row px-3 text-sm font-medium rounded justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${height} ${width} ${className ?? ''}`} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

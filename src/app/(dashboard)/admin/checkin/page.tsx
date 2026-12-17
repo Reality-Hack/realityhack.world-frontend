@@ -8,6 +8,7 @@ import { eventrsvpsPartialUpdate } from '@/types/endpoints';
 import { EventRsvp } from '@/types/models';
 import { useEventParticipants } from '@/contexts/EventParticipantsContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { participationClassLabel } from '@/lib/participationLabels';
 
 const modalStyle = {
   position: 'absolute' as const,
@@ -20,20 +21,6 @@ const modalStyle = {
   borderRadius: '10px',
   p: 4
 };
-
-const PARTICIPATION_CLASS_NAMES: Record<string, string> = {
-  'P': 'Hacker',
-  'M': 'Mentor',
-  'J': 'Judge',
-  'S': 'Sponsor',
-  'V': 'Volunteer',
-  'O': 'Organizer',
-  'G': 'Guardian',
-  'E': 'Media',
-};
-
-const getParticipationClassName = (code: string) => 
-  PARTICIPATION_CLASS_NAMES[code] || '';
 
 const CheckmarkIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" className={className}>
@@ -158,7 +145,7 @@ export default function Checkin() {
                   <div className="flex flex-col">
                     <p>{selectedAttendee.attendee?.first_name} {selectedAttendee.attendee?.last_name}</p>
                     <div className="w-fit h-5 px-2 bg-neutral-800 rounded-[5px] flex justify-center items-center text-xs mt-2 text-white">
-                      {getParticipationClassName(selectedAttendee.participation_class || '')}
+                      {participationClassLabel(selectedAttendee.participation_class || '')}
                     </div>
                   </div>
                 </div>
@@ -205,7 +192,7 @@ export default function Checkin() {
                     className="flex flex-col items-center px-4 py-2 w-36 h-[72px] bg-white rounded-md shadow border border-black border-opacity-5"
                   >
                     <span className="text-sm font-normal text-black text-opacity-90 whitespace-nowrap">
-                      {getParticipationClassName(classType)}s
+                      {participationClassLabel(classType)}s
                     </span>
                     <span className="text-2xl font-semibold text-black text-opacity-90">
                       {counts.checkedIn}/{counts.total}

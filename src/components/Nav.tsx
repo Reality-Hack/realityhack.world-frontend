@@ -2,39 +2,62 @@ import { useAuth } from '@/contexts/AuthContext';
 import { signOut } from '@/auth/client';
 import { AUTH_ERROR_TYPES } from '@/constants/auth';
 import { AppLink as Link, useAppPathname } from '@/routing';
-import { Dispatch, SetStateAction, useEffect, memo, useCallback } from 'react';
+import { CSSProperties, Dispatch, SetStateAction, useEffect, memo, useCallback } from 'react';
 import Loader from './Loader';
 import LogoutButton from './auth/LogoutButton';
 import useNavigationAccess, { NavItem } from '@/hooks/useNavigationAccess';
+import { useNeedsDirectoryChoice } from '@/components/team-formation/directory/hooks';
 
 interface NavItemComponentProps {
   item: NavItem;
   isActive: boolean;
   collapsed: boolean;
   onNavigate: () => void;
+  /** Glimmer to draw the user here, e.g. an unset team-formation choice in Settings. */
+  highlight?: boolean;
+}
+
+/** A sidebar SVG icon drawn as a mask, so it can be tinted with an exact colour. */
+function NavIcon({ src, isActive = false }: { src: string; isActive?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`nav-icon ${isActive ? 'nav-icon-active' : ''}`}
+      style={{ '--nav-icon': `url("${src}")` } as CSSProperties}
+    />
+  );
 }
 
 const NavItemComponent = memo(function NavItemComponent({
   item,
   isActive,
   collapsed,
-  onNavigate
+  onNavigate,
+  highlight = false
 }: NavItemComponentProps) {
   return (
     <li
-      className={`transition-all w-[156px] ml-6 h-11 ${isActive ? 'text-blue-600 font-medium' : ''}`}
+      className={`transition-all w-[156px] ml-6 h-11 ${isActive ? 'text-themePrimaryHover font-medium' : ''}`}
     >
       <div>
         <Link
           href={item.href}
-          className="h-14 flex flex-row items-center justify-start pr-4 py-2 transition-all duration-200 rounded-md"
+          className="h-14 flex flex-row items-center justify-start pr-4 py-2 transition-all duration-200 rounded-md nav-icon-hover"
           onClick={onNavigate}
         >
-          <img
-            src={item.icon}
-            alt={item.title}
-            className={`filter-svg mr-3 ${isActive ? 'filter-svg-active' : ''}`}
-          />
+          <span
+            className={`relative inline-flex mr-3 shrink-0 ${highlight ? 'attention-glimmer' : ''}`}
+            title={highlight ? 'Set up your team-formation card' : undefined}
+          >
+            <NavIcon src={item.icon} isActive={isActive} />
+            {highlight && (
+              <span
+                className="absolute -top-0.5 -right-0.5 attention-dot"
+                style={{ background: '#3c3371' }}
+                aria-label="Needs your attention"
+              />
+            )}
+          </span>
           <span
             className={`text-sm whitespace-nowrap transition-all ${
               collapsed ? 'opacity-100' : 'opacity-0'
@@ -63,6 +86,7 @@ export default function Nav({
 }: NavProps) {
   const { session, status } = useAuth();
   const { navItems } = useNavigationAccess();
+  const needsDirectoryChoice = useNeedsDirectoryChoice();
   const pathname = useAppPathname();
 
   const { user, isParticipant } = useAuth();
@@ -118,7 +142,7 @@ export default function Nav({
           collapsed ? 'w-[250px] ' : 'w-[80px]'
         } transition-all relative`}
       >
-        <div className="h-[165px] bg-gradient-to-br from-blue-400 to-blue-600 rounded-tr-[4px] backdrop-blur-sm">
+        <div className="h-[165px] bg-gradient-to-br from-themePrimaryDisabled to-themePrimary rounded-tr-[4px] backdrop-blur-sm">
           {status === 'loading' ? (
             <Loader />
           ) : (
@@ -146,7 +170,7 @@ export default function Nav({
                 <br />
                 <LogoutButton
                   collapsed={collapsed}
-                  className="bg-blue-500"
+                  className="bg-themePrimaryHover"
                 />
               </div>
             )
@@ -156,7 +180,10 @@ export default function Nav({
           {navItems.map((item: NavItem) => {
             const isActive = item.href === '/'
               ? pathname === item.href
-              : pathname === item.href || pathname?.startsWith(`${item.href}/`);
+              : item.href.startsWith('/team-formation/')
+                // Every team-formation tab belongs to the one nav item.
+                ? pathname?.startsWith('/team-formation/')
+                : pathname === item.href || pathname?.startsWith(`${item.href}/`);
             
             return (
               <NavItemComponent
@@ -165,27 +192,32 @@ export default function Nav({
                 isActive={!!isActive}
                 collapsed={collapsed}
                 onNavigate={handleNavigate}
+                highlight={item.href === '/settings' && needsDirectoryChoice && !isActive}
               />
             );
           })}
 
           {!navOpen && (
-            <div className="filter-svg">
+            <div className="nav-icon-hover">
               <li
                 className={`cursor-pointer w-14 transition-all my-8 ${
                   collapsed ? 'ml-3' : 'ml-2'
                 } h-11`}
                 onClick={() => setCollapsed(!collapsed)}
               >
-                <img
-                  src={`${
-                    collapsed
-                      ? `/icons/dashboard/chevron-left.svg`
-                      : `/icons/dashboard/chevron-right.svg`
-                  }`}
-                  alt="arrow left icon"
-                  className="ml-4"
-                />
+                <span
+                  className="inline-flex ml-4"
+                  role="img"
+                  aria-label={collapsed ? 'Collapse sidebar' : 'Expand sidebar'}
+                >
+                  <NavIcon
+                    src={
+                      collapsed
+                        ? '/icons/dashboard/chevron-left.svg'
+                        : '/icons/dashboard/chevron-right.svg'
+                    }
+                  />
+                </span>
               </li>
             </div>
           )}

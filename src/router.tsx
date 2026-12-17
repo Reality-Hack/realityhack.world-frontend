@@ -12,6 +12,7 @@ import Dashboard from '@/app/page';
 import WorkshopsLayout from '@/app/(dashboard)/workshops/layout';
 import HardwareLayout from '@/app/(dashboard)/hardware/layout';
 import TeamFormationLayout from '@/app/(dashboard)/team-formation/layout';
+import SettingsLayout from '@/app/(dashboard)/settings/layout';
 import AdminLayout from '@/app/(dashboard)/admin/layout';
 import AdminSponsorsLayout from '@/app/(dashboard)/admin/sponsors/layout';
 import AdminHardwareLayout from '@/app/(dashboard)/admin/hardware/layout';
@@ -31,6 +32,7 @@ const TracksPage = lazy(() => import('@/app/(dashboard)/tracks/page'));
 const ResourcesPage = lazy(() => import('@/app/(dashboard)/resources/page'));
 const ShowcasePage = lazy(() => import('@/app/(dashboard)/showcase/page'));
 const SettingsPage = lazy(() => import('@/app/(dashboard)/settings/page'));
+const SettingsDirectoryPage = lazy(() => import('@/app/(dashboard)/settings/directory/page'));
 const LighthousesPage = lazy(() => import('@/app/(dashboard)/lighthouses/page'));
 const TeamPage = lazy(() => import('@/app/(dashboard)/team/page'));
 const GuidePage = lazy(() => import('@/app/(dashboard)/guide/page'));
@@ -46,12 +48,9 @@ const HardwareRequest = lazy(() => import('@/app/(dashboard)/hardware/request/pa
 const HardwareRequested = lazy(() => import('@/app/(dashboard)/hardware/requested/page'));
 
 const TeamFormationHackersMet = lazy(() => import('@/app/(dashboard)/team-formation/hackers-met/page'));
+const TeamFormationFind = lazy(() => import('@/app/(dashboard)/team-formation/find/page'));
+const TeamFormationMyCard = lazy(() => import('@/app/(dashboard)/team-formation/my-card/page'));
 const TeamFormationInterests = lazy(() => import('@/app/(dashboard)/team-formation/interests/page'));
-const TeamFormationProfile = lazy(() => import('@/app/(dashboard)/team-formation/profile/page'));
-const TeamFormationRoundOne = lazy(() => import('@/app/(dashboard)/team-formation/round-one/page'));
-const TeamFormationRoundTwo = lazy(() => import('@/app/(dashboard)/team-formation/round-two/page'));
-const TeamFormationRoundThree = lazy(() => import('@/app/(dashboard)/team-formation/round-three/page'));
-const TeamFormationFinalTeam = lazy(() => import('@/app/(dashboard)/team-formation/final-team/page'));
 
 const AdminDashboard = lazy(() => import('@/app/(dashboard)/admin/page'));
 const AdminCheckin = lazy(() => import('@/app/(dashboard)/admin/checkin/page'));
@@ -129,7 +128,15 @@ export const router = createBrowserRouter([
       { path: 'tracks', element: <TracksPage /> },
       { path: 'resources', element: <ResourcesPage /> },
       { path: 'showcase', element: <ShowcasePage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      // Settings (tabbed layout)
+      {
+        path: 'settings',
+        element: <SettingsLayout><Outlet /></SettingsLayout>,
+        children: [
+          { index: true, element: <SettingsPage /> },
+          { path: 'directory', element: <SettingsDirectoryPage /> },
+        ],
+      },
       { path: 'lighthouses', element: <LighthousesPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'guide', element: <GuidePage /> },
@@ -163,13 +170,10 @@ export const router = createBrowserRouter([
         path: 'team-formation',
         element: <TeamFormationLayout><Outlet /></TeamFormationLayout>,
         children: [
+          { path: 'find', element: <TeamFormationFind /> },
           { path: 'hackers-met', element: <TeamFormationHackersMet /> },
+          { path: 'my-card', element: <TeamFormationMyCard /> },
           { path: 'interests', element: <TeamFormationInterests /> },
-          { path: 'profile', element: <TeamFormationProfile /> },
-          { path: 'round-one', element: <TeamFormationRoundOne /> },
-          { path: 'round-two', element: <TeamFormationRoundTwo /> },
-          { path: 'round-three', element: <TeamFormationRoundThree /> },
-          { path: 'final-team', element: <TeamFormationFinalTeam /> },
         ],
       },
 

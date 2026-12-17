@@ -23,13 +23,14 @@ import {
   Event,
 } from '@/types/models';
 import { getApiErrorMessage } from '@/lib/custom-axios';
+import { PARTICIPATION_CLASS_LABELS } from '@/lib/participationLabels';
 
 type Mode = 'relative' | 'calendar';
 
 const PARTICIPATION_CLASS_OPTIONS: { value: ApplicationStatsWeeklyRetrieveParticipationClassItem; label: string }[] = [
-  { value: 'P', label: 'Participant' },
-  { value: 'M', label: 'Mentor' },
-  { value: 'J', label: 'Judge' },
+  { value: 'P', label: PARTICIPATION_CLASS_LABELS.P },
+  { value: 'M', label: PARTICIPATION_CLASS_LABELS.M },
+  { value: 'J', label: PARTICIPATION_CLASS_LABELS.J },
 ];
 
 /** The only classes that receive applications; always shown in the per-class section. */

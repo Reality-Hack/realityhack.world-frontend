@@ -20,6 +20,8 @@ Usage:
  */
 export interface PatchedAttendeePreferenceRequest {
   preference?: PreferenceEnum;
+  /** @maxLength 500 */
+  note?: string;
   event?: string;
   preferer?: string;
   preferee?: string;

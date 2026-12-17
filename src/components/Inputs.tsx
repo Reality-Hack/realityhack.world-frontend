@@ -121,6 +121,12 @@ export const TextInput: React.FC<{
   other?: boolean;
   disabled?: boolean;
   children?: React.ReactNode;
+  id?: string;
+  /** Accessible name when there's no visible label. */
+  ariaLabel?: string;
+  maxLength?: number;
+  /** Replaces the wrapper's default classes (including its bottom margin). */
+  wrapperClassName?: string;
 }> = ({
   name,
   placeholder,
@@ -134,7 +140,11 @@ export const TextInput: React.FC<{
   required = false,
   other = false,
   disabled = false,
-  children
+  children,
+  id,
+  ariaLabel,
+  maxLength,
+  wrapperClassName = 'relative w-full mb-6'
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -172,10 +182,13 @@ export const TextInput: React.FC<{
   }
 
   return (
-    <div className="relative w-full mb-6">
-      <p>{children}</p>
+    <div className={wrapperClassName}>
+      {children && <p>{children}</p>}
       <input
         type={type}
+        id={id}
+        aria-label={ariaLabel}
+        maxLength={maxLength}
         name={name}
         placeholder={placeholder}
         value={value}
@@ -204,9 +217,16 @@ export const TextAreaInput: React.FC<{
   isFocused?: boolean;
   error?: string;
   valid?: boolean;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   rows?: number;
   cols?: number;
+  id?: string;
+  /** Accessible name when there's no visible label. */
+  ariaLabel?: string;
+  maxLength?: number;
+  autoFocus?: boolean;
+  /** Replaces the wrapper's default classes (including its bottom margin). */
+  wrapperClassName?: string;
 }> = ({
   name,
   placeholder,
@@ -218,7 +238,12 @@ export const TextAreaInput: React.FC<{
   valid = true,
   children,
   rows = 12,
-  cols = 50
+  cols = 50,
+  id,
+  ariaLabel,
+  maxLength,
+  autoFocus,
+  wrapperClassName = 'relative mb-6'
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -233,7 +258,8 @@ export const TextAreaInput: React.FC<{
   };
 
   let style =
-    'mt-4 placeholder:transition-all transition-all border-[1px] bg-white w-full px-3 py-2 rounded-lg appearance-none rounded-t-md focus:z-10 sm:text-sm outline-0 hover:text-themelight hover:border-themePrimary hover:shadow-themeActive hover:border-opacity-100 ';
+    (children ? 'mt-4 ' : '') +
+    'block placeholder:transition-all transition-all border-[1px] bg-white w-full px-3 py-2 rounded-lg appearance-none rounded-t-md focus:z-10 sm:text-sm outline-0 hover:text-themelight hover:border-themePrimary hover:shadow-themeActive hover:border-opacity-100 ';
   if (isFocused) {
     style +=
       'text-themelight border-themePrimary shadow-themeActive border-opacity-100 ';
@@ -245,9 +271,13 @@ export const TextAreaInput: React.FC<{
   }
 
   return (
-    <div className="relative mb-6">
-      <p>{children}</p>
+    <div className={wrapperClassName}>
+      {children && <p>{children}</p>}
       <textarea
+        id={id}
+        aria-label={ariaLabel}
+        maxLength={maxLength}
+        autoFocus={autoFocus}
         name={name}
         placeholder={placeholder}
         value={value}
@@ -480,20 +510,24 @@ export const CheckboxInput: React.FC<{
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   label: string;
   error?: string;
-}> = ({ name, value, checked, onChange, onBlur, label, error }) => {
+  disabled?: boolean;
+  /** Replaces the wrapper's default bottom margin, e.g. when used inside a row. */
+  wrapperClassName?: string;
+}> = ({ name, value, checked, onChange, onBlur, label, error, disabled, wrapperClassName = 'mb-2' }) => {
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     if (onBlur) onBlur(e);
   };
 
   return (
-    <div className="mb-2">
-      <label>
+    <div className={wrapperClassName}>
+      <label className={disabled ? 'cursor-not-allowed' : undefined}>
         <input
           type="checkbox"
           name={name}
           value={value}
           checked={checked}
           onChange={onChange}
+          disabled={disabled}
           className="px-3 py-3 mr-2 bg-white outline-none accent-themePrimary rounded-xl "
           onBlur={handleBlur}
         />
@@ -511,13 +545,18 @@ export const RadioInput: React.FC<{
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   label: string;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
-}> = ({ name, value, checked, onChange, label, onBlur }) => {
+  /** Secondary text shown under the label. */
+  description?: string;
+  /** Replaces the wrapper's default bottom margin. */
+  wrapperClassName?: string;
+  labelClassName?: string;
+}> = ({ name, value, checked, onChange, label, onBlur, description, wrapperClassName = 'mb-2', labelClassName }) => {
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     if (onBlur) onBlur(e);
   };
   return (
-    <div className="mb-2">
-      <label>
+    <div className={wrapperClassName}>
+      <label className={labelClassName}>
       <input
         type="radio"
         name={name}
@@ -527,7 +566,14 @@ export const RadioInput: React.FC<{
         onBlur={handleBlur}
         className="mr-2 text-black accent-themePrimary rounded-xl w-fit"
       />
-      {(formatMarkdownURL(label))}
+      {description ? (
+        <span>
+          <span className="block font-medium">{formatMarkdownURL(label)}</span>
+          <span className="block text-sm text-gray-600">{description}</span>
+        </span>
+      ) : (
+        formatMarkdownURL(label)
+      )}
     </label>
   </div>
   );

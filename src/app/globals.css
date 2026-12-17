@@ -83,13 +83,48 @@ div, p, input {
   margin-top: 10%;
 }
 
-.filter-svg {
-  display: initial;
-  filter: invert(37%) sepia(9%) saturate(8%) hue-rotate(336deg) brightness(92%) contrast(88%);
-  transition: filter 150ms ease-out;
+/* Sidebar icons: the SVG is used as a mask so the colour is exact and the
+   hover transition goes straight from one purple to the other. (A CSS filter chain used
+   to do this and swept through pink/violet hues mid-transition.)
+   Set the icon with style={{ '--nav-icon': 'url(/icons/...svg)' }}. */
+.nav-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background-color: #5c5c5c; /* grey, matches the original filtered icons */
+  -webkit-mask: var(--nav-icon) center / contain no-repeat;
+  mask: var(--nav-icon) center / contain no-repeat;
+  transition: background-color 150ms ease-out;
 }
 
-.filter-svg:hover,
-.filter-svg-active {
-  filter: invert(39%) sepia(32%) saturate(6813%) hue-rotate(194deg) brightness(102%) contrast(108%);
+.nav-icon-hover:hover .nav-icon,
+.nav-icon.nav-icon-active {
+  background-color: #3c3371; /* themePrimaryHover */
+}
+/* Draws attention to something the user hasn't set up yet: the Settings nav
+   icon glows until they choose their team-formation visibility. */
+@keyframes attention-glimmer {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(73, 59, 138, 0); }
+  50% { box-shadow: 0 0 10px 3px rgba(73, 59, 138, 0.5); } /* themePrimary (selected tab colour) */
+}
+
+.attention-glimmer {
+  border-radius: 9999px;
+  animation: attention-glimmer 2.2s ease-in-out infinite;
+}
+
+.attention-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #4d97e8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention-glimmer {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(73, 59, 138, 0.6);
+  }
 }

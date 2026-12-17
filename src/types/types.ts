@@ -85,7 +85,7 @@ export enum participation_role {
   designer = 'A',
   developer = 'D',
   specialist = 'S',
-  project_manager = 'PM'
+  project_manager = 'P'
 }
 
 export enum digital_designer_skills {
