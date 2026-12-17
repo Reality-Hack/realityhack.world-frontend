@@ -29,6 +29,13 @@ export type GavelEventSummary = {
   judges: GavelRecordTotals;
 };
 
+export type GavelSkippedProject = {
+  external_id: string;
+  name: string | null;
+  // e.g. "no table assigned", "no team", "community hack"
+  reason: string;
+};
+
 export type GavelSyncResult = {
   dry_run: boolean;
   event: GavelEventSummary;
@@ -36,6 +43,8 @@ export type GavelSyncResult = {
   judges?: GavelRecordCounts;
   invites_sent?: number;
   invite_error?: string;
+  // added by the backend: projects it didn't send to Gavel, and why
+  skipped_projects?: GavelSkippedProject[];
 };
 
 export type GavelClearResult = {
@@ -198,7 +207,19 @@ const mock = (() => {
               locked: 0
             },
         invites_sent:
-          options.send_invites && !options.dry_run && first ? 18 : undefined
+          options.send_invites && !options.dry_run && first ? 18 : undefined,
+        skipped_projects: [
+          {
+            external_id: 'mock-skipped-1',
+            name: 'Floating Worlds',
+            reason: 'no table assigned'
+          },
+          {
+            external_id: 'mock-skipped-2',
+            name: 'Open Lab',
+            reason: 'community hack'
+          }
+        ]
       };
       if (!options.dry_run) {
         current.gavel = result.event;

@@ -331,6 +331,27 @@ export default function GavelSyncAdminPage() {
             </p>
           )}
           <SyncResultTable result={lastResult} />
+          {!!lastResult.skipped_projects?.length && (
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm">
+              <p className="font-semibold text-amber-900">
+                {lastResult.skipped_projects.length}{' '}
+                {lastResult.skipped_projects.length === 1
+                  ? 'project was'
+                  : 'projects were'}{' '}
+                left out of judging
+              </p>
+              <ul className="mt-2 list-disc pl-5 text-amber-900">
+                {lastResult.skipped_projects.map(project => (
+                  <li key={project.external_id}>
+                    {project.name || 'Untitled project'}: {project.reason}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-amber-800">
+                Fix these in RH.world (e.g. assign a table), then sync again.
+              </p>
+            </div>
+          )}
           {lastResult.invites_sent !== undefined && (
             <p className="text-sm text-gray-600">
               Sent login links to {lastResult.invites_sent} new judges.
