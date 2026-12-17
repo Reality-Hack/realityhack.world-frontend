@@ -38,7 +38,7 @@ primary_region = 'ewr'
     VITE_IS_TEAM_FORMATION_INTERESTS_ENABLED="false"
     VITE_IS_LIGHTHOUSES_ENABLED="false"
     VITE_IS_EVENTS_ENABLED="true"
-    VITE_IS_SPONSOR_ADMIN_ENABLED="true"
+    VITE_IS_GAVEL_SYNC_ENABLED="true"
 
     VITE_KEYCLOAK_ISSUER="https://auth.realityhack.world/realms/reality-hack-2024"
     VITE_KEYCLOAK_ID="reality-hack-web"
