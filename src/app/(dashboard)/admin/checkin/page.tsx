@@ -1,25 +1,19 @@
 'use client';
 import { useSession } from '@/auth/client';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import QRCodeReader from '@/components/admin/QRCodeReader';
 import CustomSelect from '@/components/CustomSelect';
-import { Modal, Box, Alert } from '@mui/material';
+import { Alert } from '@mui/material';
+import BadgeScanModal from '@/components/BadgeScanModal';
 import { eventrsvpsPartialUpdate } from '@/types/endpoints';
 import { EventRsvp } from '@/types/models';
 import { useEventParticipants } from '@/contexts/EventParticipantsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { participationClassLabel } from '@/lib/participationLabels';
 
-const modalStyle = {
-  position: 'absolute' as const,
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  height: 400,
-  bgcolor: 'background.paper',
-  borderRadius: '10px',
-  p: 4
+type ScanResult = {
+  rsvp: EventRsvp;
+  /** False when they were already checked in; scanning never checks anyone out. */
+  checkedInNow: boolean;
 };
 
 const CheckmarkIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
@@ -37,7 +31,7 @@ type AlertState = {
 };
 
 export default function Checkin() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const { isAdmin, isVolunteer, isOrganizer } = useAuth();
   
   const { 
@@ -82,12 +76,23 @@ export default function Checkin() {
     setSelectedValue(value);
   }, []);
 
+  // Scanning only checks people in, so scanning the same badge twice is harmless.
+  // Checking someone out is a deliberate button press on the selected attendee.
+  const handleScan = useCallback(async (attendeeId: string): Promise<ScanResult | null> => {
+    const rsvp = rsvpByAttendeeId(attendeeId);
+    if (!rsvp?.id) return null;
+    setSelectedValue(attendeeId);
+    if (rsvp.checked_in_at) return { rsvp, checkedInNow: false };
+    await eventrsvpsPartialUpdate(rsvp.id, { checked_in_at: new Date().toISOString() });
+    await mutate();
+    return { rsvp, checkedInNow: true };
+  }, [rsvpByAttendeeId, mutate]);
+
   const handleCheckin = useCallback(async (attendeeId: string) => {
     const rsvp = rsvpByAttendeeId(attendeeId);
     
     if (!rsvp?.id) {
-      setAlert({ type: 'error', message: 'Invalid QR code - no RSVP found.' });
-      setIsModalOpen(false);
+      setAlert({ type: 'error', message: 'No RSVP found for this attendee.' });
       return;
     }
 
@@ -111,8 +116,7 @@ export default function Checkin() {
       console.error('Check-in error:', error);
       setAlert({ type: 'error', message: 'Failed to check in user. Please try again.' });
     }
-    setIsModalOpen(false);
-  }, [rsvpByAttendeeId, session?.access_token, mutate]);
+  }, [rsvpByAttendeeId, mutate]);
 
   if (!canCheckinUsers) {
     return <div>You are not authorized to access this page</div>;
@@ -203,15 +207,40 @@ export default function Checkin() {
             </div>
           </div>
 
-          <Modal
+          <BadgeScanModal<ScanResult>
             open={isModalOpen}
             onClose={() => setIsModalOpen(false)}
-            aria-labelledby="qr-code-reader-modal"
-          >
-            <Box sx={modalStyle}>
-              {isModalOpen && <QRCodeReader onScanSuccess={handleCheckin} />}
-            </Box>
-          </Modal>
+            title="Scan to check in"
+            instructions="Scan each badge in turn; the camera stays on for the next person."
+            notFoundMessage="No RSVP found for this badge."
+            keepScanning
+            onScan={handleScan}
+            renderResult={({ rsvp, checkedInNow }) => (
+              <div
+                className={`flex items-center gap-3 p-3 rounded-lg border ${
+                  checkedInNow ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'
+                }`}
+              >
+                {checkedInNow && <CheckmarkIcon className="w-8 h-8 shrink-0" />}
+                <div className="flex flex-col">
+                  <span className="font-medium">
+                    {rsvp.attendee?.first_name} {rsvp.attendee?.last_name}
+                  </span>
+                  <span className="text-sm text-gray-700">
+                    {participationClassLabel(rsvp.participation_class)}
+                    {' \u00b7 '}
+                    {checkedInNow
+                      ? 'Checked in'
+                      : `Already checked in${
+                          rsvp.checked_in_at
+                            ? ` at ${new Date(rsvp.checked_in_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+                            : ''
+                        }`}
+                  </span>
+                </div>
+              </div>
+            )}
+          />
 
           {alert.type && (
             <div className="fixed top-0 left-0 m-4 z-[1001] w-[500px]">
