@@ -899,7 +899,7 @@ export default function RsvpForm() {
                       error={errors.personal_phone_number}
                       valid={!errors.personal_phone_number}
                     >
-                      A mobile phone number we can reach you at during the 
+                      A mobile phone number we can reach you at during the
                       Reality Hack at MIT event. <br /> (include country code if
                       non-US) <span className="text-red-700">*</span>
                     </TextInput>
@@ -1222,7 +1222,7 @@ export default function RsvpForm() {
                   target="_blank"
                   className="underline cursor-pointer text-themePrimary"
                 >
-                  https:/www.realityhackatmit.com/rules 
+                  https:/www.realityhackatmit.com/rules
                 </a>{' '}
                 and{' '}
                 <a
