@@ -39,7 +39,7 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { prefix: '/admin/events', capability: 'admin.events' },
   { prefix: '/admin/workshops', capability: 'admin.workshops' },
   { prefix: '/admin/sponsors', capability: 'admin.sponsors' },
-  { prefix: '/judging-sync', capability: 'admin.judgingSync' },
+  { prefix: '/admin/judging-sync', capability: 'admin.judgingSync' },
 ];
 
 /**

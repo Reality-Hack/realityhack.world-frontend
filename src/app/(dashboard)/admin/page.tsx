@@ -25,6 +25,7 @@ const ADMIN_TILES: readonly AdminTile[] = [
   { href: '/admin/hardware', label: 'Hardware', capability: 'admin.hardware' },
   { href: '/admin/workshops', label: 'Workshop check in', capability: 'admin.workshops' },
   { href: '/admin/sponsors', label: 'Sponsors', capability: 'admin.sponsors' },
+  { href: '/admin/judging-sync', label: 'Judging Sync', capability: 'admin.judgingSync' },
 ];
 
 const Dashboard = () => {

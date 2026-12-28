@@ -39,7 +39,7 @@ const GuidePage = lazy(() => import('@/app/(dashboard)/guide/page'));
 const HelpPage = lazy(() => import('@/app/(dashboard)/help/page'));
 const MentorsPage = lazy(() => import('@/app/(dashboard)/mentors/page'));
 const SponsorPage = lazy(() => import('@/app/(dashboard)/sponsor/page'));
-const JudgingSyncPage = lazy(() => import('@/app/(dashboard)/judging-sync/page'));
+const JudgingSyncPage = lazy(() => import('@/app/(dashboard)/admin/judging-sync/page'));
 
 const WorkshopsSchedule = lazy(() => import('@/app/(dashboard)/workshops/schedule/page'));
 const WorkshopsMySchedule = lazy(() => import('@/app/(dashboard)/workshops/my-schedule/page'));
@@ -144,7 +144,6 @@ export const router = createBrowserRouter([
       { path: 'help', element: <HelpPage /> },
       { path: 'mentors', element: <MentorsPage /> },
       { path: 'sponsor', element: <SponsorPage /> },
-      { path: 'judging-sync', element: <JudgingSyncPage /> },
 
       // Workshops (tabbed layout)
       {
@@ -207,6 +206,7 @@ export const router = createBrowserRouter([
               { path: 'sponsors', element: <AdminEventsSponsors /> },
             ],
           },
+          { path: 'judging-sync', element: <JudgingSyncPage /> },
           { path: 'markdown', element: <AdminMarkdown /> },
           { path: 'workshops', element: <AdminWorkshops /> },
           { path: 'teams', element: <AdminTeams /> },

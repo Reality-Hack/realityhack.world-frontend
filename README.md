@@ -43,8 +43,10 @@ also changes unrelated files. Commit only the types your change needs.
 
 ## Judging Sync (Gavel)
 
-`VITE_IS_GAVEL_SYNC_ENABLED=true` shows the admin Judging Sync page, which pushes
-an event's projects and judges to Gavel. The page only talks to the backend,
+`VITE_IS_GAVEL_SYNC_ENABLED=true` turns on the Judging Sync page
+(`/admin/judging-sync`, a tile on the admin dashboard), which pushes an event's
+projects and judges to Gavel. Users need the `gavel` Keycloak client role
+(`gavel:<EVENT_YEAR>`); admin alone doesn't include it. The page only talks to the backend,
 which holds Gavel's URL and sync token. Never put those in `VITE_*` variables:
 Vite builds any `VITE_*` value the code reads into the browser bundle.
 

@@ -40,12 +40,6 @@ const NAV_ITEM_DEFINITIONS: readonly NavItemDefinition[] = [
     capability: 'admin.dashboard',
   },
   {
-    href: '/judging-sync',
-    title: 'Judging Sync',
-    icon: '/icons/dashboard/tools.svg',
-    capability: 'admin.judgingSync',
-  },
-  {
     href: '/sponsor',
     title: 'Sponsor',
     icon: '/icons/dashboard/hardware.svg',
