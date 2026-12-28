@@ -1,4 +1,3 @@
-'use client';
 import { useSession } from '@/auth/client';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateTime } from 'luxon';

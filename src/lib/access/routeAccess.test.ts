@@ -23,6 +23,7 @@ const ALL_FLAGS_ON: FeatureFlags = {
   lighthouses: true,
   events: true,
   sponsorAdmin: true,
+  gavelSync: true,
 };
 
 const NO_ROLES: RoleFlags = {
