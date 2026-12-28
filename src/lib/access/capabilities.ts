@@ -51,6 +51,8 @@ export interface RoleFlags {
   canAccessSponsor: boolean;
   canAccessMentor: boolean;
   canAccessParticipant: boolean;
+  /** The gavel role: Gavel judging sync. Admin alone doesn't include it. */
+  isGavelAdmin: boolean;
 }
 
 export function deriveCapabilities(
@@ -69,6 +71,7 @@ export function deriveCapabilities(
     canAccessSponsor,
     canAccessMentor,
     canAccessParticipant,
+    isGavelAdmin,
   } = roles;
 
   grant(flags.home, 'home.view');
@@ -100,8 +103,9 @@ export function deriveCapabilities(
   grant(isFullAdmin && flags.events, 'admin.events');
   grant(isFullAdmin && flags.workshops, 'admin.workshops');
   grant(isFullAdmin && flags.sponsorAdmin, 'admin.sponsors');
-  // pushes data to Gavel: full admins only, not volunteers or organizers
-  grant(flags.gavelSync && isFullAdmin, 'admin.judgingSync');
+  // pushes data to Gavel: only the gavel role, granted to the few people who
+  // run judging. Admins without it don't see Gavel features.
+  grant(flags.gavelSync && isGavelAdmin, 'admin.judgingSync');
 
   return capabilities;
 }

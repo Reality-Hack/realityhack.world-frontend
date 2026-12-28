@@ -91,13 +91,14 @@ function SyncResultTable({ result }: { result: GavelSyncResult }) {
 export default function GavelSyncAdminPage() {
   const { data: session } = useSession();
   const { can, status: authStatus } = useAuth();
-  const isAdmin = can('admin.judgingSync');
+  // the gavel role (see deriveCapabilities)
+  const canManageJudgingSync = can('admin.judgingSync');
   const accessToken = session?.access_token;
 
   const { data: events, isLoading: isLoadingEvents } = useEventsList(
     {},
     {
-      swr: { enabled: !!accessToken && isAdmin }
+      swr: { enabled: !!accessToken && canManageJudgingSync }
     }
   );
 
@@ -124,7 +125,7 @@ export default function GavelSyncAdminPage() {
     mutate: refreshStatus
   } = useEventsGavelSyncRetrieve(eventId, {
     swr: {
-      enabled: !!accessToken && isAdmin,
+      enabled: !!accessToken && canManageJudgingSync,
       // each load calls Gavel, so don't reload every time the tab gets focus
       revalidateOnFocus: false
     }
@@ -192,11 +193,13 @@ export default function GavelSyncAdminPage() {
     return <Loader />;
   }
 
-  // NavGuard already redirects non-admins away from this page; this is a
-  // second check in case the page is ever rendered without it
-  if (!isAdmin) {
+  // NavGuard already redirects users without access away from this page;
+  // this is a second check in case the page is ever rendered without it
+  if (!canManageJudgingSync) {
     return (
-      <div className="p-6">You need to be an admin to manage judging sync.</div>
+      <div className="p-6">
+        Managing judging sync needs the gavel role.
+      </div>
     );
   }
 

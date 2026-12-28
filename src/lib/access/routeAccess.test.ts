@@ -33,6 +33,7 @@ const NO_ROLES: RoleFlags = {
   canAccessSponsor: false,
   canAccessMentor: false,
   canAccessParticipant: false,
+  isGavelAdmin: false,
 };
 
 const roles = (overrides: Partial<RoleFlags>): RoleFlags => ({ ...NO_ROLES, ...overrides });
@@ -77,11 +78,34 @@ describe('deriveCapabilities', () => {
     expect(capabilities.has('admin.users')).toBe(false);
   });
 
-  it('keeps judging sync to full admins only', () => {
-    expect(deriveCapabilities(roles({ isAdmin: true }), ALL_FLAGS_ON).has('admin.judgingSync')).toBe(true);
-    expect(deriveCapabilities(roles({ isVolunteer: true }), ALL_FLAGS_ON).has('admin.judgingSync')).toBe(false);
-    expect(deriveCapabilities(roles({ isOrganizer: true }), ALL_FLAGS_ON).has('admin.judgingSync')).toBe(false);
-    expect(resolveRoutePolicy('/judging-sync')?.capability).toBe('admin.judgingSync');
+  it('keeps judging sync to the gavel role', () => {
+    const judgingSync = (flags: Partial<RoleFlags>, featureFlags = ALL_FLAGS_ON) =>
+      deriveCapabilities(roles(flags), featureFlags).has('admin.judgingSync');
+
+    expect(judgingSync({ isGavelAdmin: true })).toBe(true);
+    expect(judgingSync({ isAdmin: true, isGavelAdmin: true })).toBe(true);
+    // admin alone doesn't include the gavel role
+    expect(judgingSync({ isAdmin: true })).toBe(false);
+    expect(judgingSync({ isVolunteer: true })).toBe(false);
+    expect(judgingSync({ isOrganizer: true })).toBe(false);
+    // and the page stays hidden while the feature flag is off
+    expect(judgingSync({ isGavelAdmin: true }, { ...ALL_FLAGS_ON, gavelSync: false })).toBe(false);
+  });
+
+  it('serves judging sync under /admin', () => {
+    const gavelAdmin = deriveCapabilities(roles({ isAdmin: true, isGavelAdmin: true }), ALL_FLAGS_ON);
+    const gavelOnly = deriveCapabilities(roles({ isGavelAdmin: true }), ALL_FLAGS_ON);
+    const admin = deriveCapabilities(roles({ isAdmin: true }), ALL_FLAGS_ON);
+
+    expect(resolveRoutePolicy('/admin/judging-sync')?.capability).toBe('admin.judgingSync');
+    expect(accessTo('/admin/judging-sync', gavelAdmin).status).toBe('allowed');
+    expect(accessTo('/admin/judging-sync', admin).status).not.toBe('allowed');
+    // gavel without a staff role can open the page directly (it has its own
+    // policy) but not the admin dashboard where its tile is
+    expect(accessTo('/admin/judging-sync', gavelOnly).status).toBe('allowed');
+    expect(accessTo('/admin', gavelOnly).status).not.toBe('allowed');
+    // the rest of /admin is unaffected by the gavel role
+    expect(accessTo('/admin', admin).status).toBe('allowed');
   });
 
   it('gives organizers the same staff subset', () => {
