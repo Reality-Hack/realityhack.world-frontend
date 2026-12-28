@@ -1,23 +1,24 @@
 import { useSession } from '@/auth/client';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DateTime } from 'luxon';
 import { toast } from 'sonner';
-import { useEventsList } from '@/types/endpoints';
-import { Event } from '@/types/models';
-import { useAuth } from '@/contexts/AuthContext';
-import Loader from '@/components/Loader';
 import {
-  clearGavelEvent,
-  getGavelSyncStatus,
+  useEventsGavelClearCreate,
+  useEventsGavelSyncCreate,
+  useEventsGavelSyncRetrieve,
+  useEventsList
+} from '@/types/endpoints';
+import {
+  Event,
   GavelClearResult,
   GavelRecordCounts,
-  GavelSyncLogEntry,
-  GavelSyncResult,
-  GavelSyncStatus,
-  syncToGavel
-} from '@/app/api/gavel';
-
-const isMock = import.meta.env.VITE_GAVEL_SYNC_MOCK === 'true';
+  GavelSyncLog,
+  GavelSyncLogResultProperty,
+  GavelSyncResult
+} from '@/types/models';
+import { getApiErrorMessage } from '@/lib/custom-axios';
+import { useAuth } from '@/contexts/AuthContext';
+import Loader from '@/components/Loader';
 
 const COUNT_COLUMNS: { key: keyof GavelRecordCounts; label: string }[] = [
   { key: 'created', label: 'Added' },
@@ -36,7 +37,7 @@ const isClearResult = (
   result: GavelSyncResult | GavelClearResult
 ): result is GavelClearResult => 'deleted' in result;
 
-function describeResult(result: GavelSyncResult | GavelClearResult | null) {
+function describeResult(result: GavelSyncLogResultProperty | undefined) {
   if (!result) return '';
   if (isClearResult(result)) {
     return (
@@ -101,8 +102,6 @@ export default function GavelSyncAdminPage() {
   );
 
   const [eventId, setEventId] = useState<string>('');
-  const [status, setStatus] = useState<GavelSyncStatus | null>(null);
-  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
   const [busyAction, setBusyAction] = useState<
     'preview' | 'sync' | 'clear' | null
   >(null);
@@ -118,28 +117,35 @@ export default function GavelSyncAdminPage() {
     }
   }, [events, eventId]);
 
-  const loadStatus = useCallback(async () => {
-    if (!accessToken || !eventId || !isAdmin) return;
-    setIsLoadingStatus(true);
-    try {
-      setStatus(await getGavelSyncStatus(accessToken, eventId));
-    } catch (error) {
-      toast.error(`Couldn't load Gavel status: ${(error as Error).message}`);
-    } finally {
-      setIsLoadingStatus(false);
+  const {
+    data: status,
+    error: statusError,
+    isLoading: isLoadingStatus,
+    mutate: refreshStatus
+  } = useEventsGavelSyncRetrieve(eventId, {
+    swr: {
+      enabled: !!accessToken && isAdmin,
+      // each load calls Gavel, so don't reload every time the tab gets focus
+      revalidateOnFocus: false
     }
-  }, [accessToken, eventId, isAdmin]);
+  });
+  // The sync mutation shares the status query's key, so SWR would reload the
+  // status after every trigger, previews included. Reload explicitly instead.
+  const { trigger: triggerSync } = useEventsGavelSyncCreate(eventId, {
+    swr: { revalidate: false }
+  });
+  const { trigger: triggerClear } = useEventsGavelClearCreate(eventId);
 
+  // a result belongs to the event it was run for
   useEffect(() => {
     setLastResult(null);
-    loadStatus();
-  }, [loadStatus]);
+  }, [eventId]);
 
   const handleSync = async (dryRun: boolean) => {
     if (!accessToken) return;
     setBusyAction(dryRun ? 'preview' : 'sync');
     try {
-      const result = await syncToGavel(accessToken, eventId, {
+      const result = await triggerSync({
         dry_run: dryRun,
         send_invites: sendInvites
       });
@@ -153,10 +159,10 @@ export default function GavelSyncAdminPage() {
             `Synced, but some invite emails failed: ${result.invite_error}`
           );
         }
-        await loadStatus();
+        await refreshStatus();
       }
     } catch (error) {
-      toast.error(`Sync failed: ${(error as Error).message}`);
+      toast.error(`Sync failed: ${getApiErrorMessage(error)}`);
     } finally {
       setBusyAction(null);
     }
@@ -171,12 +177,12 @@ export default function GavelSyncAdminPage() {
     if (!confirmed) return;
     setBusyAction('clear');
     try {
-      const result = await clearGavelEvent(accessToken, eventId);
+      const result = await triggerClear();
       setLastResult(null);
       toast.success(describeResult(result));
-      await loadStatus();
+      await refreshStatus();
     } catch (error) {
-      toast.error(`Clear failed: ${(error as Error).message}`);
+      toast.error(`Clear failed: ${getApiErrorMessage(error)}`);
     } finally {
       setBusyAction(null);
     }
@@ -221,13 +227,6 @@ export default function GavelSyncAdminPage() {
         </select>
       </div>
 
-      {isMock && (
-        <div className="rounded-md bg-yellow-50 border border-yellow-200 px-4 py-3 text-sm text-yellow-800">
-          Using fake data (VITE_GAVEL_SYNC_MOCK=true). Nothing is sent to the
-          backend or Gavel.
-        </div>
-      )}
-
       <p className="text-sm text-gray-600 max-w-3xl">
         Sends this event&apos;s projects (with their table locations) and judges
         to Gavel, the judging app. Syncing again updates what&apos;s there
@@ -237,8 +236,12 @@ export default function GavelSyncAdminPage() {
 
       <section className="rounded-[10px] shadow bg-white p-6 flex flex-col gap-4">
         <h2 className="text-xl font-semibold">Currently in Gavel</h2>
-        {isLoadingStatus && !status ? (
+        {isLoadingStatus ? (
           <Loader />
+        ) : statusError ? (
+          <div className="text-sm text-red-600">
+            Couldn&apos;t load Gavel status: {getApiErrorMessage(statusError)}
+          </div>
         ) : gavel ? (
           <div className="flex flex-wrap gap-8 text-sm">
             <div>
@@ -372,7 +375,7 @@ export default function GavelSyncAdminPage() {
               </tr>
             </thead>
             <tbody>
-              {status.history.map((entry: GavelSyncLogEntry) => (
+              {status.history.map((entry: GavelSyncLog) => (
                 <tr
                   key={entry.id}
                   className="border-b border-gray-100 align-top"

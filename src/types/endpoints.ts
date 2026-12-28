@@ -69,6 +69,11 @@ import type {
   EventtracksListParams,
   FileUpload,
   FileUploadRequest,
+  GavelClearResult,
+  GavelError,
+  GavelSyncRequestRequest,
+  GavelSyncResult,
+  GavelSyncStatus,
   GroupDetail,
   GroupDetailRequest,
   GroupsListParams,
@@ -3012,6 +3017,127 @@ export const useEventsActivateCreate = <TError = ErrorType<unknown>>(
 
   const swrKey = swrOptions?.swrKey ?? getEventsActivateCreateMutationKey(eventId);
   const swrFn = getEventsActivateCreateMutationFetcher(eventId, requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * Remove the event's projects and judges from Gavel. Records that already have votes are disabled instead of deleted. Returns Gavel's clear result.
+ */
+export const eventsGavelClearCreate = (
+    eventId: string,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<GavelClearResult>(
+    {url: `/events/${eventId}/gavel-clear`, method: 'POST'
+    },
+    options);
+  }
+
+
+
+export const getEventsGavelClearCreateMutationFetcher = (eventId: string, options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, __: { arg: Arguments }): Promise<GavelClearResult> => {
+    return eventsGavelClearCreate(eventId, options);
+  }
+}
+export const getEventsGavelClearCreateMutationKey = (eventId: string,) => [`/events/${eventId}/gavel-clear`] as const;
+
+export type EventsGavelClearCreateMutationResult = NonNullable<Awaited<ReturnType<typeof eventsGavelClearCreate>>>
+export type EventsGavelClearCreateMutationError = ErrorType<GavelError>
+
+export const useEventsGavelClearCreate = <TError = ErrorType<GavelError>>(
+  eventId: string, options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof eventsGavelClearCreate>>, TError, Key, Arguments, Awaited<ReturnType<typeof eventsGavelClearCreate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getEventsGavelClearCreateMutationKey(eventId);
+  const swrFn = getEventsGavelClearCreateMutationFetcher(eventId, requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * What's currently in Gavel for the event, plus the history of syncs and clears
+ */
+export const eventsGavelSyncRetrieve = (
+    eventId: string,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<GavelSyncStatus>(
+    {url: `/events/${eventId}/gavel-sync`, method: 'GET'
+    },
+    options);
+  }
+
+
+
+export const getEventsGavelSyncRetrieveKey = (eventId: string,) => [`/events/${eventId}/gavel-sync`] as const;
+
+export type EventsGavelSyncRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof eventsGavelSyncRetrieve>>>
+export type EventsGavelSyncRetrieveQueryError = ErrorType<GavelError>
+
+export const useEventsGavelSyncRetrieve = <TError = ErrorType<GavelError>>(
+  eventId: string, options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof eventsGavelSyncRetrieve>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof customAxios> }
+) => {
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const isEnabled = swrOptions?.enabled !== false && !!(eventId)
+  const swrKey = swrOptions?.swrKey ?? (() => isEnabled ? getEventsGavelSyncRetrieveKey(eventId) : null);
+  const swrFn = () => eventsGavelSyncRetrieve(eventId, requestOptions)
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * Push the event's projects and judges to Gavel. With dry_run, returns what would change without changing anything. Returns Gavel's sync result.
+ */
+export const eventsGavelSyncCreate = (
+    eventId: string,
+    gavelSyncRequestRequest: BodyType<GavelSyncRequestRequest>,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<GavelSyncResult>(
+    {url: `/events/${eventId}/gavel-sync`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: gavelSyncRequestRequest
+    },
+    options);
+  }
+
+
+
+export const getEventsGavelSyncCreateMutationFetcher = (eventId: string, options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, { arg }: { arg: GavelSyncRequestRequest }): Promise<GavelSyncResult> => {
+    return eventsGavelSyncCreate(eventId, arg, options);
+  }
+}
+export const getEventsGavelSyncCreateMutationKey = (eventId: string,) => [`/events/${eventId}/gavel-sync`] as const;
+
+export type EventsGavelSyncCreateMutationResult = NonNullable<Awaited<ReturnType<typeof eventsGavelSyncCreate>>>
+export type EventsGavelSyncCreateMutationError = ErrorType<GavelError>
+
+export const useEventsGavelSyncCreate = <TError = ErrorType<GavelError>>(
+  eventId: string, options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof eventsGavelSyncCreate>>, TError, Key, GavelSyncRequestRequest, Awaited<ReturnType<typeof eventsGavelSyncCreate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getEventsGavelSyncCreateMutationKey(eventId);
+  const swrFn = getEventsGavelSyncCreateMutationFetcher(eventId, requestOptions);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions)
 

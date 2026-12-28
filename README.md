@@ -34,7 +34,19 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Type Generation
 
-In order to generate types from the backend, run `npm run gen-types`. It will fetch the types from the dev environment and write them to schema.d.ts.
+Run `pnpm gen-types` with the backend running locally. Orval reads the schema
+from `http://localhost:8000/schema/spectacular/` and writes the client and types
+to `src/types/endpoints.ts` and `src/types/models/`.
+
+The committed types lag behind the backend in places, so a full regeneration
+also changes unrelated files. Commit only the types your change needs.
+
+## Judging Sync (Gavel)
+
+`VITE_IS_GAVEL_SYNC_ENABLED=true` shows the admin Judging Sync page, which pushes
+an event's projects and judges to Gavel. The page only talks to the backend,
+which holds Gavel's URL and sync token. Never put those in `VITE_*` variables:
+Vite builds any `VITE_*` value the code reads into the browser bundle.
 
 ## Formatting
 

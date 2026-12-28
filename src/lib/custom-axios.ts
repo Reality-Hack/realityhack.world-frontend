@@ -83,6 +83,9 @@ export function getApiErrorMessage(error: unknown, fallback = 'Something went wr
     if (typeof data === 'string' && data) return data;
     if (data && typeof data === 'object') {
       if (typeof data.detail === 'string') return data.detail;
+      // { error: "..." } from views and middleware that don't use DRF's shape
+      // (e.g. Gavel sync, event lookup)
+      if (typeof data.error === 'string') return data.error;
       // Field errors: { field: ["msg", ...] } or non_field_errors
       for (const [field, value] of Object.entries(data)) {
         const msg = Array.isArray(value) ? value[0] : value;
