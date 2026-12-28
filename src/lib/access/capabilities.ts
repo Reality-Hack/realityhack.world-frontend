@@ -101,7 +101,7 @@ export function deriveCapabilities(
   grant(isFullAdmin && flags.workshops, 'admin.workshops');
   grant(isFullAdmin && flags.sponsorAdmin, 'admin.sponsors');
   // pushes data to Gavel: full admins only, not volunteers or organizers
-  grant(isFullAdmin, 'admin.judgingSync');
+  grant(flags.gavelSync && isFullAdmin, 'admin.judgingSync');
 
   return capabilities;
 }

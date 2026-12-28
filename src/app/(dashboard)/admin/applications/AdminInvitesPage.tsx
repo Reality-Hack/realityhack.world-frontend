@@ -4,7 +4,6 @@ import {
 } from '@/types/endpoints';
 import {
   ApplicationDetail,
-  ApplicationsListParticipationClass,
   ApplicationsListStatus,
 } from '@/types/models';
 import { useSession } from '@/auth/client';
@@ -19,6 +18,7 @@ import { INVITE_FILTER_SETS, INVITE_FILTER_KEYS, type InviteFilterKey } from './
 import { formatDateTime } from '@/app/utils/dateUtils';
 import { useState, useMemo, useEffect, HTMLProps, useRef, useCallback } from 'react';
 import AppButton from '@/components/common/AppButton';
+import { participationClassLabel } from '@/lib/participationLabels';
 import { toast } from 'sonner';
 
 export default function AdminInvitesPage() {
@@ -51,21 +51,6 @@ export default function AdminInvitesPage() {
       toast.error('Failed to queue emails. Please try again.');
     }
   }, [queueEmails, revalidateApplications, selectedIds]);
-
-  const getMappedPartipationClass = useCallback((participationClass: ApplicationsListParticipationClass) => {
-    switch (participationClass) {
-      case ApplicationsListParticipationClass.P:
-        return 'Participant';
-      case ApplicationsListParticipationClass.M:
-        return 'Mentor';
-      case ApplicationsListParticipationClass.J:
-        return 'Judge';
-      case ApplicationsListParticipationClass.S:
-        return 'Sponsor';
-      default:
-        return 'N/A';
-    }
-  }, []);
 
   const getMappedApplicationStatus = useCallback((status: ApplicationsListStatus) => {
     switch (status) {
@@ -123,7 +108,7 @@ export default function AdminInvitesPage() {
       }),
       columnHelper.accessor('participation_class', {
         header: () => 'Participation Class',
-        cell: info => getMappedPartipationClass(info.getValue()),
+        cell: info => participationClassLabel(info.getValue()) || 'N/A',
       }),
       columnHelper.accessor('rsvp_email_sent_at', {
         header: () => 'RSVP Sent at',

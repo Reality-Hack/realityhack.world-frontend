@@ -26,6 +26,7 @@ export const EventsProvider = ({ children }: { children: ReactNode }) => {
   return <EventsContext.Provider value={{ selectedEvent, setSelectedEvent, allEvents: allEvents ?? null }}>{children}</EventsContext.Provider>
 }
 
+/** Public Event context for users to toggle between current and past events */
 export const useEvents = (): EventsContextType => {
   const context = useContext(EventsContext);
   if (!context) {

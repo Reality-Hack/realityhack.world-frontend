@@ -35,4 +35,6 @@ export interface EventRsvpSummary {
   participation_class?: ParticipationClassEnum;
   /** @nullable */
   sponsor_company?: string | null;
+  /** @nullable */
+  readonly directory_listed?: boolean | null;
 }

@@ -18,6 +18,7 @@ export interface FeatureFlags {
   lighthouses: boolean;
   events: boolean;
   sponsorAdmin: boolean;
+  gavelSync: boolean;
 }
 
 const isEnabled = (value: unknown): boolean => value === 'true';
@@ -42,4 +43,5 @@ export const FEATURE_FLAGS: FeatureFlags = {
   lighthouses: isEnabled(import.meta.env.VITE_IS_LIGHTHOUSES_ENABLED),
   events: isEnabled(import.meta.env.VITE_IS_EVENTS_ENABLED),
   sponsorAdmin: isEnabled(import.meta.env.VITE_IS_SPONSOR_ADMIN_ENABLED),
+  gavelSync: isEnabled(import.meta.env.VITE_IS_GAVEL_SYNC_ENABLED)
 };

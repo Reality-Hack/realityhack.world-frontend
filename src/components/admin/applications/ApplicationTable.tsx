@@ -14,6 +14,7 @@ import {
   ApplicationStatusEnum,
   PatchedApplicationRequest,
 } from '@/types/models';
+import { PARTICIPATION_CLASS_LABELS } from '@/lib/participationLabels';
 import Box from '@mui/material/Box';
 import {
   ColumnDef,
@@ -45,9 +46,9 @@ const APPLICATION_STATUS_OPTIONS: { label: string; value: ApplicationStatusEnum 
 ];
 
 const PARTICIPATION_CLASS_OPTIONS: { label: string; value: ApplicationsListParticipationClass }[] = [
-  { label: 'Participant', value: ApplicationsListParticipationClass.P },
-  { label: 'Mentor',      value: ApplicationsListParticipationClass.M },
-  { label: 'Judge',       value: ApplicationsListParticipationClass.J },
+  { label: PARTICIPATION_CLASS_LABELS.P, value: ApplicationsListParticipationClass.P },
+  { label: PARTICIPATION_CLASS_LABELS.M, value: ApplicationsListParticipationClass.M },
+  { label: PARTICIPATION_CLASS_LABELS.J, value: ApplicationsListParticipationClass.J },
 ];
 
 export default function ApplicationTable() {

@@ -32,4 +32,5 @@ export interface TeamCreateRequest {
    * @nullable
    */
   team_description?: string | null;
+  community_hack?: boolean;
 }

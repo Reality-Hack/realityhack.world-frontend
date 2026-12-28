@@ -21,6 +21,10 @@ Usage:
 export interface AttendeePreference {
   readonly id?: string;
   preference: PreferenceEnum;
+  /** @maxLength 500 */
+  note?: string;
+  /** @nullable */
+  readonly created_at?: string | null;
   event: string;
   preferer: string;
   preferee: string;

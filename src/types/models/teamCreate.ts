@@ -29,4 +29,5 @@ export interface TeamCreate {
    * @nullable
    */
   team_description?: string | null;
+  community_hack?: boolean;
 }

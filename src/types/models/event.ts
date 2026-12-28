@@ -26,6 +26,16 @@ export interface Event {
   /** @nullable */
   rsvp_deadline?: string | null;
   /**
+   * When applications opened. Used for application stats; falls back to the first application received when unset.
+   * @nullable
+   */
+  applications_open_at?: string | null;
+  /**
+   * When applications closed. Used for application stats; falls back to the event start date when unset.
+   * @nullable
+   */
+  applications_close_at?: string | null;
+  /**
    * @maxLength 200
    * @nullable
    */
@@ -45,6 +55,24 @@ export interface Event {
    * @nullable
    */
   discounts_page_url?: string | null;
+  /** When enabled, a team must pick a table to be registered. */
+  require_table_for_registration?: boolean;
+  /** When enabled, a table counts toward a team's census readiness and teams without one are flagged. Does not block team updates. */
+  require_table_for_census?: boolean;
+  /**
+   * Maximum number of tracks a team can select.
+   * @minimum 0
+   * @maximum 32767
+   */
+  max_team_tracks?: number;
+  /**
+   * Maximum number of technology tracks a team can select.
+   * @minimum 0
+   * @maximum 32767
+   */
+  max_team_technology_tracks?: number;
+  /** When enabled, participants can no longer change their team's table, project name, tracks, technology tracks, or special categories. Admins can still edit them. */
+  pencils_down?: boolean;
   /** Only one event should be active at a time */
   is_active?: boolean;
   readonly created_at?: string;
