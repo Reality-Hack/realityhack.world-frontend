@@ -8,11 +8,11 @@
  * * `sync` - Sync
 * `clear` - Clear
  */
-export type ActionEnum = typeof ActionEnum[keyof typeof ActionEnum];
+export type GavelSyncLogActionEnum = typeof GavelSyncLogActionEnum[keyof typeof GavelSyncLogActionEnum];
 
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const ActionEnum = {
+export const GavelSyncLogActionEnum = {
   sync: 'sync',
   clear: 'clear',
 } as const;

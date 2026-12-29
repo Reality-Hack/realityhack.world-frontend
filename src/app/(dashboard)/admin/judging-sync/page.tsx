@@ -1,5 +1,5 @@
 import { useSession } from '@/auth/client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
 import { toast } from 'sonner';
 import {
@@ -19,6 +19,7 @@ import {
 import { getApiErrorMessage } from '@/lib/custom-axios';
 import { useAuth } from '@/contexts/AuthContext';
 import Loader from '@/components/Loader';
+import { JudgeRecords, ProjectRecords } from './SyncRecords';
 
 const COUNT_COLUMNS: { key: keyof GavelRecordCounts; label: string }[] = [
   { key: 'created', label: 'Added' },
@@ -103,11 +104,12 @@ export default function GavelSyncAdminPage() {
   );
 
   const [eventId, setEventId] = useState<string>('');
-  const [busyAction, setBusyAction] = useState<
-    'preview' | 'sync' | 'clear' | null
-  >(null);
+  const [busyAction, setBusyAction] = useState<'sync' | 'clear' | null>(null);
   const [sendInvites, setSendInvites] = useState(false);
-  const [lastResult, setLastResult] = useState<GavelSyncResult | null>(null);
+  // a dry run of the sync: what's in sync with Gavel and what a sync would change
+  const [preview, setPreview] = useState<GavelSyncResult | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [isPreviewing, setIsPreviewing] = useState(false);
 
   // default to the active event once events load
   useEffect(() => {
@@ -137,31 +139,55 @@ export default function GavelSyncAdminPage() {
   });
   const { trigger: triggerClear } = useEventsGavelClearCreate(eventId);
 
-  // a result belongs to the event it was run for
-  useEffect(() => {
-    setLastResult(null);
-  }, [eventId]);
+  // previews for an event the admin has since switched away from are dropped
+  const currentEventId = useRef(eventId);
+  currentEventId.current = eventId;
 
-  const handleSync = async (dryRun: boolean) => {
+  const runPreview = useCallback(async () => {
+    const forEventId = eventId;
+    setIsPreviewing(true);
+    setPreviewError(null);
+    try {
+      // dry runs never send invites and aren't logged
+      const result = await triggerSync({ dry_run: true, send_invites: false });
+      if (currentEventId.current === forEventId) setPreview(result);
+    } catch (error) {
+      if (currentEventId.current === forEventId) {
+        setPreview(null);
+        setPreviewError(getApiErrorMessage(error));
+      }
+    } finally {
+      if (currentEventId.current === forEventId) setIsPreviewing(false);
+    }
+  }, [eventId, triggerSync]);
+
+  // preview as soon as an event is picked, so the tables show the current state
+  useEffect(() => {
+    setPreview(null);
+    setPreviewError(null);
+    if (eventId && accessToken && canManageJudgingSync) runPreview();
+    // runPreview changes with eventId; the token refreshing shouldn't re-run it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventId, canManageJudgingSync, !!accessToken]);
+
+  const handleSync = async () => {
     if (!accessToken) return;
-    setBusyAction(dryRun ? 'preview' : 'sync');
+    setBusyAction('sync');
     try {
       const result = await triggerSync({
-        dry_run: dryRun,
+        dry_run: false,
         send_invites: sendInvites
       });
-      setLastResult(result);
-      if (dryRun) {
-        toast.success('Preview ready. Nothing has been changed in Gavel yet.');
-      } else {
-        toast.success('Synced to Gavel');
-        if (result.invite_error) {
-          toast.error(
-            `Synced, but some invite emails failed: ${result.invite_error}`
-          );
-        }
-        await refreshStatus();
+      toast.success(`Synced to Gavel. ${describeResult(result)}`);
+      if (result.invites_sent !== undefined) {
+        toast.success(`Sent login links to ${result.invites_sent} new judges.`);
       }
+      if (result.invite_error) {
+        toast.error(
+          `Synced, but some invite emails failed: ${result.invite_error}`
+        );
+      }
+      await Promise.all([refreshStatus(), runPreview()]);
     } catch (error) {
       toast.error(`Sync failed: ${getApiErrorMessage(error)}`);
     } finally {
@@ -179,9 +205,8 @@ export default function GavelSyncAdminPage() {
     setBusyAction('clear');
     try {
       const result = await triggerClear();
-      setLastResult(null);
       toast.success(describeResult(result));
-      await refreshStatus();
+      await Promise.all([refreshStatus(), runPreview()]);
     } catch (error) {
       toast.error(`Clear failed: ${getApiErrorMessage(error)}`);
     } finally {
@@ -209,6 +234,7 @@ export default function GavelSyncAdminPage() {
 
   const gavel = status?.gavel;
   const isBusy = busyAction !== null;
+  const records = preview?.records;
 
   return (
     <main className="p-6 flex flex-col gap-6">
@@ -279,14 +305,14 @@ export default function GavelSyncAdminPage() {
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <button
             className="bg-white border border-[#1677FF] text-[#1677FF] px-4 py-2 rounded-md text-sm hover:bg-blue-50 transition-all disabled:opacity-50"
-            onClick={() => handleSync(true)}
-            disabled={isBusy || !eventId}
+            onClick={runPreview}
+            disabled={isBusy || isPreviewing || !eventId}
           >
-            {busyAction === 'preview' ? 'Previewing…' : 'Preview changes'}
+            {isPreviewing ? 'Refreshing…' : 'Refresh'}
           </button>
           <button
             className="bg-[#1677FF] text-white px-4 py-2 rounded-md text-sm hover:bg-[#0066F5] transition-all disabled:opacity-50"
-            onClick={() => handleSync(false)}
+            onClick={handleSync}
             disabled={isBusy || !eventId}
           >
             {busyAction === 'sync' ? 'Syncing…' : 'Sync now'}
@@ -311,59 +337,50 @@ export default function GavelSyncAdminPage() {
         </div>
       </section>
 
-      {lastResult && (
-        <section className="rounded-[10px] shadow bg-white p-6 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-xl font-semibold">
-              {lastResult.dry_run
-                ? 'Preview: what a sync would change'
-                : 'Sync complete'}
-            </h2>
-            <div className="flex-1" />
-            {lastResult.dry_run && (
-              <button
-                className="bg-[#1677FF] text-white px-4 py-2 rounded-md text-sm hover:bg-[#0066F5] transition-all disabled:opacity-50"
-                onClick={() => handleSync(false)}
-                disabled={isBusy}
-              >
-                Apply these changes
-              </button>
-            )}
+      <section className="rounded-[10px] shadow bg-white p-6 flex flex-col gap-4">
+        <h2 className="text-xl font-semibold">What a sync would change</h2>
+        {previewError ? (
+          <div className="text-sm text-red-600">
+            Couldn&apos;t preview the sync: {previewError}
           </div>
-          {lastResult.dry_run && (
+        ) : !preview ? (
+          isPreviewing ? <Loader /> : null
+        ) : (
+          <>
             <p className="text-sm text-gray-600">
-              Nothing has been changed in Gavel yet.
+              A preview of syncing now. Nothing has been changed in Gavel yet.
+              Fix projects and judges in RH.world, then refresh.
             </p>
-          )}
-          <SyncResultTable result={lastResult} />
-          {!!lastResult.skipped_projects?.length && (
-            <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm">
-              <p className="font-semibold text-amber-900">
-                {lastResult.skipped_projects.length}{' '}
-                {lastResult.skipped_projects.length === 1
-                  ? 'project was'
-                  : 'projects were'}{' '}
-                left out of judging
-              </p>
-              <ul className="mt-2 list-disc pl-5 text-amber-900">
-                {lastResult.skipped_projects.map(project => (
-                  <li key={project.external_id}>
-                    {project.name || 'Untitled project'}: {project.reason}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-amber-800">
-                Fix these in RH.world (e.g. assign a table), then sync again.
-              </p>
-            </div>
-          )}
-          {lastResult.invites_sent !== undefined && (
-            <p className="text-sm text-gray-600">
-              Sent login links to {lastResult.invites_sent} new judges.
-            </p>
-          )}
-        </section>
-      )}
+            <SyncResultTable result={preview} />
+            {records ? (
+              <>
+                <ProjectRecords records={records.projects} />
+                <JudgeRecords records={records.judges} />
+              </>
+            ) : (
+              // Gavel doesn't report per-record changes yet
+              !!preview.skipped_projects.length && (
+                <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm">
+                  <p className="font-semibold text-amber-900">
+                    {preview.skipped_projects.length}{' '}
+                    {preview.skipped_projects.length === 1
+                      ? 'project is'
+                      : 'projects are'}{' '}
+                    left out of judging
+                  </p>
+                  <ul className="mt-2 list-disc pl-5 text-amber-900">
+                    {preview.skipped_projects.map(project => (
+                      <li key={project.external_id}>
+                        {project.name || 'Untitled project'}: {project.reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            )}
+          </>
+        )}
+      </section>
 
       <section className="rounded-[10px] shadow bg-white p-6 flex flex-col gap-4">
         <h2 className="text-xl font-semibold">History</h2>

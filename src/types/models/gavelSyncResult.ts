@@ -5,7 +5,9 @@
  */
 import type { GavelEventSummary } from './gavelEventSummary';
 import type { GavelRecordCounts } from './gavelRecordCounts';
+import type { GavelSyncChanges } from './gavelSyncChanges';
 import type { GavelSkippedProject } from './gavelSkippedProject';
+import type { GavelSyncRecords } from './gavelSyncRecords';
 
 export interface GavelSyncResult {
   /** True if nothing was saved */
@@ -13,8 +15,12 @@ export interface GavelSyncResult {
   event: GavelEventSummary;
   projects?: GavelRecordCounts;
   judges?: GavelRecordCounts;
+  /** From Gavel: what happened to each record */
+  changes?: GavelSyncChanges;
   invites_sent?: number;
   invite_error?: string;
   /** Added by RH.world: projects that weren't sent to Gavel, and why */
   skipped_projects: GavelSkippedProject[];
+  /** Added by RH.world: every project and judge with its sync status. Missing if Gavel doesn't report changes */
+  records?: GavelSyncRecords;
 }

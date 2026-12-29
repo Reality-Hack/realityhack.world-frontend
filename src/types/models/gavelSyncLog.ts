@@ -3,7 +3,7 @@
  * Do not edit manually.
  * OpenAPI spec version: 0.0.0
  */
-import type { ActionEnum } from './actionEnum';
+import type { GavelSyncLogActionEnum } from './gavelSyncLogActionEnum';
 import type { GavelSyncLogStatusEnum } from './gavelSyncLogStatusEnum';
 import type { GavelSyncLogResultProperty } from './gavelSyncLogResultProperty';
 
@@ -12,7 +12,7 @@ export interface GavelSyncLog {
   readonly created_at?: string;
   /** @nullable */
   readonly triggered_by?: string | null;
-  readonly action?: ActionEnum;
+  readonly action?: GavelSyncLogActionEnum;
   readonly status?: GavelSyncLogStatusEnum;
   /** @nullable */
   readonly error?: string | null;

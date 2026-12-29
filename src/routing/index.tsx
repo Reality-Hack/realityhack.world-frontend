@@ -30,6 +30,11 @@ export function useAppPathname(): string {
   return useLocation().pathname;
 }
 
+/** A query string parameter, e.g. useAppSearchParam('search') for ?search=…, or null. */
+export function useAppSearchParam(name: string): string | null {
+  return new URLSearchParams(useLocation().search).get(name);
+}
+
 /** Route params — use in pages that previously received `params` as props. */
 export function useAppParams(): Record<string, string | undefined> {
   return useParams() as Record<string, string | undefined>;

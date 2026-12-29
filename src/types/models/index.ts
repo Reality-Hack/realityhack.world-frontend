@@ -4,7 +4,6 @@
  * OpenAPI spec version: 0.0.0
  */
 
-export * from './actionEnum';
 export * from './ageGroupEnum';
 export * from './announcementPendingEnum';
 export * from './application';
@@ -201,14 +200,27 @@ export * from './gavelClearResult';
 export * from './gavelError';
 export * from './gavelErrorDetails';
 export * from './gavelEventSummary';
+export * from './gavelFieldChange';
+export * from './gavelJudgeRecord';
+export * from './gavelJudgeRecordChanges';
+export * from './gavelJudgeRecordStatusEnum';
 export * from './gavelKindCounts';
+export * from './gavelProjectRecord';
+export * from './gavelProjectRecordChanges';
+export * from './gavelProjectRecordStatusEnum';
+export * from './gavelRecordChange';
+export * from './gavelRecordChangeActionEnum';
+export * from './gavelRecordChangeChanges';
 export * from './gavelRecordCounts';
 export * from './gavelRecordTotals';
 export * from './gavelSkippedProject';
+export * from './gavelSyncChanges';
 export * from './gavelSyncLog';
+export * from './gavelSyncLogActionEnum';
 export * from './gavelSyncLogResult';
 export * from './gavelSyncLogResultProperty';
 export * from './gavelSyncLogStatusEnum';
+export * from './gavelSyncRecords';
 export * from './gavelSyncRequestRequest';
 export * from './gavelSyncResult';
 export * from './gavelSyncStatus';
