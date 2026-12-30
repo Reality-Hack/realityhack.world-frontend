@@ -3,8 +3,11 @@
  * Do not edit manually.
  * OpenAPI spec version: 0.0.0
  */
+import type { GavelAllowDeactivateRequest } from './gavelAllowDeactivateRequest';
 
 export interface GavelSyncRequestRequest {
   dry_run?: boolean;
   send_invites?: boolean;
+  /** Needed when a sync would deactivate more than Gavel's limit (sync_max_deactivations): every record it deactivates must be listed */
+  allow_deactivate?: GavelAllowDeactivateRequest;
 }

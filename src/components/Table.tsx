@@ -20,6 +20,7 @@ interface TableProps<T> {
   columns: ColumnDef<T>[];
   onRowClick?: (row: Row<T>) => void;
   search?: boolean;
+  initialSearch?: string;
   pagination?: boolean;
   loading?: boolean;
   getRowId?: (originalRow: T, index: number, parent?: Row<T>) => string;
@@ -39,6 +40,7 @@ interface TableProps<T> {
  * @props columns column definitions built using createColumnHelper<T>, see react-table docs for more info
  * @props onRowClick perform an action on row click, passes in the row that was selected
  * @props search boolean to render search input, only searches local data
+ * @props initialSearch text the search starts with, e.g. from a ?search= link
  * @props pagination boolean to render pagination menu, paginates local data
  * @props loading boolean to determine if a loading indicator should be shown
  * @props getRowId
@@ -53,6 +55,7 @@ export default function Table<T>({
   columns,
   onRowClick,
   search,
+  initialSearch,
   pagination,
   loading,
   defaultSorting,
@@ -61,7 +64,7 @@ export default function Table<T>({
   setRowSelection
 }: TableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(defaultSorting ?? []);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useState(initialSearch ?? '');
 
   const table = useReactTable<T>({
     data,

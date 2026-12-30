@@ -4,6 +4,8 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { GavelRecordTotals } from './gavelRecordTotals';
+import type { GavelInviteCounts } from './gavelInviteCounts';
+import type { GavelEventSummaryEmailWorker } from './gavelEventSummaryEmailWorker';
 
 /**
  * What Gavel holds for an event.
@@ -14,6 +16,18 @@ export interface GavelEventSummary {
   name: string;
   /** @nullable */
   last_synced: string | null;
+  /** Judging has been opened or a judge has voted, so syncs no longer deactivate anything */
+  judging_started: boolean;
+  /** Judging is closed (new events start closed) */
+  closed: boolean;
+  /** Login links no longer work */
+  archived: boolean;
   projects: GavelRecordTotals;
   judges: GavelRecordTotals;
+  invites: GavelInviteCounts;
+  /**
+   * Only in the status response. Null if Gavel doesn't send email through its worker (SendGrid, or email disabled)
+   * @nullable
+   */
+  email_worker?: GavelEventSummaryEmailWorker;
 }

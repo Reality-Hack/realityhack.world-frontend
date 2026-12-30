@@ -71,6 +71,10 @@ import type {
   FileUploadRequest,
   GavelClearResult,
   GavelError,
+  GavelEventStateRequestRequest,
+  GavelEventSummary,
+  GavelInviteRequestRequest,
+  GavelInviteResult,
   GavelSyncRequestRequest,
   GavelSyncResult,
   GavelSyncStatus,
@@ -3058,6 +3062,94 @@ export const useEventsGavelClearCreate = <TError = ErrorType<GavelError>>(
 
   const swrKey = swrOptions?.swrKey ?? getEventsGavelClearCreateMutationKey(eventId);
   const swrFn = getEventsGavelClearCreateMutationFetcher(eventId, requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * Have Gavel email login links to the event's active judges: specific ones by attendee ID, or {"only": "unsent"} for every judge whose invite is pending or failed. A 409 with code email_disabled means Gavel has email turned off.
+ */
+export const eventsGavelInvitesCreate = (
+    eventId: string,
+    gavelInviteRequestRequest: BodyType<GavelInviteRequestRequest>,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<GavelInviteResult>(
+    {url: `/events/${eventId}/gavel-invites`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: gavelInviteRequestRequest
+    },
+    options);
+  }
+
+
+
+export const getEventsGavelInvitesCreateMutationFetcher = (eventId: string, options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, { arg }: { arg: GavelInviteRequestRequest }): Promise<GavelInviteResult> => {
+    return eventsGavelInvitesCreate(eventId, arg, options);
+  }
+}
+export const getEventsGavelInvitesCreateMutationKey = (eventId: string,) => [`/events/${eventId}/gavel-invites`] as const;
+
+export type EventsGavelInvitesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof eventsGavelInvitesCreate>>>
+export type EventsGavelInvitesCreateMutationError = ErrorType<GavelError>
+
+export const useEventsGavelInvitesCreate = <TError = ErrorType<GavelError>>(
+  eventId: string, options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof eventsGavelInvitesCreate>>, TError, Key, GavelInviteRequestRequest, Awaited<ReturnType<typeof eventsGavelInvitesCreate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getEventsGavelInvitesCreateMutationKey(eventId);
+  const swrFn = getEventsGavelInvitesCreateMutationFetcher(eventId, requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+/**
+ * Open or close judging for the event in Gavel, or archive it. New events start closed. Archiving closes judging and stops the event's login links working. A 409 with code event_archived means it has to be unarchived first.
+ */
+export const eventsGavelStateCreate = (
+    eventId: string,
+    gavelEventStateRequestRequest: BodyType<GavelEventStateRequestRequest>,
+ options?: SecondParameter<typeof customAxios>) => {
+    return customAxios<GavelEventSummary>(
+    {url: `/events/${eventId}/gavel-state`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: gavelEventStateRequestRequest
+    },
+    options);
+  }
+
+
+
+export const getEventsGavelStateCreateMutationFetcher = (eventId: string, options?: SecondParameter<typeof customAxios>) => {
+  return (_: Key, { arg }: { arg: GavelEventStateRequestRequest }): Promise<GavelEventSummary> => {
+    return eventsGavelStateCreate(eventId, arg, options);
+  }
+}
+export const getEventsGavelStateCreateMutationKey = (eventId: string,) => [`/events/${eventId}/gavel-state`] as const;
+
+export type EventsGavelStateCreateMutationResult = NonNullable<Awaited<ReturnType<typeof eventsGavelStateCreate>>>
+export type EventsGavelStateCreateMutationError = ErrorType<GavelError>
+
+export const useEventsGavelStateCreate = <TError = ErrorType<GavelError>>(
+  eventId: string, options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof eventsGavelStateCreate>>, TError, Key, GavelEventStateRequestRequest, Awaited<ReturnType<typeof eventsGavelStateCreate>>> & { swrKey?: string }, request?: SecondParameter<typeof customAxios>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getEventsGavelStateCreateMutationKey(eventId);
+  const swrFn = getEventsGavelStateCreateMutationFetcher(eventId, requestOptions);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions)
 

@@ -50,6 +50,25 @@ projects and judges to Gavel. Users need the `gavel` Keycloak client role
 which holds Gavel's URL and sync token. Never put those in `VITE_*` variables:
 Vite builds any `VITE_*` value the code reads into the browser bundle.
 
+The page runs a dry-run sync when it opens, and again after each sync or clear.
+It lists every project and judge with its status (new, changed, synced, locked,
+removed or skipped). Projects link to their team's admin page, and judges link
+to the judges RSVP list, filtered by their email (`?search=`).
+
+Syncing approves the deactivations the preview showed. If Gavel reports more,
+for example because something changed after the preview, the page lists them and
+asks before disabling them. Once judging has started, the page says that syncs no
+longer disable anything.
+
+The judges table shows whether each judge's login link was sent, with **Send
+link** / **Resend link**. **Send login links to unsent** emails everyone who
+hasn't had one, or whose last one failed. A banner warns when Gavel's email
+worker isn't running and links are waiting.
+
+"Currently in Gavel" shows whether judging is open, closed or archived, with
+**Open** / **Close** and **Archive** / **Unarchive**. New events start closed,
+so judges can't vote until someone opens judging.
+
 ## Formatting
 
 If using VS Code, use the following plugins so you can see inline linting errors:

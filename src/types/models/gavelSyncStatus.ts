@@ -12,5 +12,10 @@ export interface GavelSyncStatus {
    * @nullable
    */
   gavel: GavelSyncStatusGavel;
+  /**
+   * Gavel's admin page, or null if GAVEL_PUBLIC_URL isn't set
+   * @nullable
+   */
+  gavel_admin_url: string | null;
   history: GavelSyncLog[];
 }

@@ -6,6 +6,7 @@ import { ExportButton, exportToCsv } from '@/app/utils/ExportUtils';
 import { useEventrsvpsList } from '@/types/endpoints';
 import { EventRsvp, EventrsvpsListParticipationClass } from '@/types/models';
 import Loader from '@/components/Loader';
+import { useAppSearchParam } from '@/routing';
 import { useEventParticipants } from '@/contexts/EventParticipantsContext';
 
 interface RsvpTableProps {
@@ -14,6 +15,8 @@ interface RsvpTableProps {
 
 export default function RsvpTable({ type }: RsvpTableProps) {
   const { data: session } = useSession();
+  // e.g. /admin/rsvp/judges?search=<email>, linked from judging sync
+  const initialSearch = useAppSearchParam('search') ?? undefined;
 
   const {
     data: eventRsvps,
@@ -192,6 +195,7 @@ export default function RsvpTable({ type }: RsvpTableProps) {
               data={mappedEventRsvps}
               columns={columns}
               search={true}
+              initialSearch={initialSearch}
               pagination={true}
               loading={isLoadingEventRsvps}
             />

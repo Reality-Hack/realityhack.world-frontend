@@ -4,11 +4,16 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { GavelErrorDetails } from './gavelErrorDetails';
+import type { GavelDeactivations } from './gavelDeactivations';
 
 export interface GavelError {
   error: string;
-  /** From Gavel, e.g. "validation_error", "not_found" */
+  /** From Gavel, e.g. "validation_error", "not_found", "deactivation_confirmation_required" */
   code?: string;
   /** From Gavel, e.g. per-field problems */
   details?: GavelErrorDetails;
+  /** With deactivation_confirmation_required: deactivations allowed without approval */
+  limit?: number;
+  /** With deactivation_confirmation_required: every record the sync would deactivate. Approve them in allow_deactivate and retry */
+  deactivations?: GavelDeactivations;
 }

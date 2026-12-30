@@ -12,6 +12,8 @@ export interface GavelRecordCounts {
   updated: number;
   unchanged: number;
   deactivated: number;
+  /** No longer sent, but left active because judging has started */
+  deactivation_blocked: number;
   /** Edited by hand in Gavel, so left alone by syncs */
   locked: number;
 }
