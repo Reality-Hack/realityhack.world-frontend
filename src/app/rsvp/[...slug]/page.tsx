@@ -908,8 +908,8 @@ export default function RsvpForm() {
                       error={errors.personal_phone_number}
                       valid={!errors.personal_phone_number}
                     >
-                      A mobile phone number we can reach you at during the
-                      Reality Hack at MIT event. <br /> (include country code if
+                      A mobile phone number we can reach you at during{' '}
+                      {eventDetails.name}. <br /> (include country code if
                       non-US) <span className="text-red-700">*</span>
                     </TextInput>
                     <TextInput
@@ -1081,7 +1081,7 @@ export default function RsvpForm() {
                 >
                   Code of Conduct
                 </a>
-                . By participating in Reality Hack at MIT, you agree to these Rules
+                . By participating in {eventDetails.name}, you agree to these Rules
                 and our Code of Conduct.
                 <div className="relative">
                   <CheckboxInput
@@ -1117,11 +1117,11 @@ export default function RsvpForm() {
               <div>
                 <div className="pb-3">
                   If you need to apply for a temporary B2 tourist visa to visit
-                  the US for Reality Hack at MIT and require a letter of invitation
+                  the US for {eventDetails.name} and require a letter of invitation
                   to supplement your visa application, please let us know by
                   filling out{' '}
                   <a
-                    href="https://forms.gle/Z62YnSegK7WQZ81dA"
+                    href="https://forms.gle/gPY3qkBxQgzHCoi88"
                     target="_blank"
                     className="underline cursor-pointer text-themePrimary"
                   >
@@ -1197,7 +1197,7 @@ export default function RsvpForm() {
                 Attendee liability release form
               </div>
               <div>
-                As an attendee in the &quot;Reality Hack at MIT,&quot; organized by
+                As an attendee in &quot;{eventDetails.name},&quot; organized by
                 Reality Hack, Inc., a Massachusetts 501(c)(3) nonprofit, and
                 VR/AR MIT, an MIT student group, I hereby agree to the following
                 terms:
@@ -1225,9 +1225,9 @@ export default function RsvpForm() {
                   Hackathon Rules and Code of Conduct Compliance
                 </span>
                 <br></br>I affirm that I have reviewed, understand, and agree to
-                adhere to the Rules and Code of Conduct for the Reality Hack at MIT, available at{' '}
+                adhere to the Rules and Code of Conduct for {eventDetails.name}, available at{' '}
                 <a
-                  href="https:/www.realityhackatmit.com/rules "
+                  href="https://www.realityhackatmit.com/rules"
                   target="_blank"
                   className="underline cursor-pointer text-themePrimary"
                 >
@@ -1250,7 +1250,7 @@ export default function RsvpForm() {
                   Intellectual Property
                 </span>
                 <br></br>I understand that any intellectual property I develop
-                or contribute to during the Reality Hack event, scheduled for{' '}
+                or contribute to during {eventDetails.name}, scheduled for{' '}
                 {eventDetails.dateRange}, at Massachusetts Institute of
                 Technology in Cambridge, MA, will be subject to specific
                 licensing agreements. All code developed during the hackathon
@@ -1361,6 +1361,16 @@ export default function RsvpForm() {
                 the purposes of the event and its related publications,
                 including web and social media platforms.
                 <br></br>
+                <br></br>I also grant Reality Hack sponsors authorized by Reality Hack,
+                Inc. and VR/AR MIT permission to photograph, film, and record my
+                participation, appearance, name, likeness, and voice in connection
+                with the event, including interviews in which I voluntarily
+                participate. Authorized sponsors may use these recordings and event
+                recordings provided to them by Reality Hack, Inc. and VR/AR MIT,
+                without compensation, solely to document, report on, or promote the
+                event and their involvement in it, including on their websites,
+                social media platforms, and event-related publications.
+                <br></br>
                 <br></br>
                 <span className="w-full h-px mt-8 text-lg font-semibold leading-normal text-purple-900 underline mb-9 ">
                   Liability and Injury
@@ -1441,7 +1451,7 @@ export default function RsvpForm() {
                   <CheckboxInput
                     name="agree_to_media_release"
                     value="true"
-                    label="By checking this box, I confirm that I have read, understood, and voluntarily agree to the terms of this Consent and Release for the 2025-26 Reality Hack at MIT."
+                    label={`By checking this box, I confirm that I have read, understood, and voluntarily agree to the terms of this Consent and Release for ${eventDetails.name}.`}
                     checked={formData.agree_to_media_release === true}
                     onChange={handleChange}
                     onBlur={handleBlur}

@@ -28,6 +28,7 @@ export default function Dashboard() {
   const { data: session, status } = useSession();
   const {
     user,
+    isJudge,
     isMentor,
     isParticipant
    } = useAuth();
@@ -209,10 +210,15 @@ export default function Dashboard() {
               <div className="p-6 border-t md:border-l md:border-t-0">
                 <span className="font-bold">
                   We recommend booking now to get the best prices and take advantage of our discounts.
-                </span>
-                The longer you wait, the more expensive it may become. You can
-                even coordinate with other participants through our Discord to
-                lower your costs.
+                </span>{' '}
+                The longer you wait, the more expensive it may become.
+                {!isJudge && (
+                  <>
+                    {' '}
+                    You can even coordinate with other participants through our
+                    Discord to lower your costs.
+                  </>
+                )}
                 {eventDetails.discountsPageUrl ? (
                   <>
                     <br /> <br />
