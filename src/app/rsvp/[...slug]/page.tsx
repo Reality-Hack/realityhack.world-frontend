@@ -88,7 +88,7 @@ export default function RsvpForm() {
     shirt_size: null,
     communication_platform_username: null,
     dietary_restrictions_other: null,
-    allergies_other: null,
+    dietary_allergies_other: null,
     additional_accommodations: null,
     us_visa_support_is_required: null,
     visa_support_form_confirmation: null,
@@ -454,7 +454,14 @@ export default function RsvpForm() {
 
     if (isValid) {
       try {
-        await createRsvpForm(formData);
+        await createRsvpForm({
+          ...formData,
+          // The backend rejects blank strings but accepts null.
+          dietary_restrictions_other:
+            formData.dietary_restrictions_other?.trim() || null,
+          dietary_allergies_other:
+            formData.dietary_allergies_other?.trim() || null
+        });
         setCompleted(true);
       } catch (error: any) {
         console.error('Error in creating application:', error);
@@ -755,6 +762,7 @@ export default function RsvpForm() {
                       <TextInput
                         name="dietary_restrictions_other"
                         placeholder="e.g. Pescatarian"
+                        maxLength={40}
                         value={formData.dietary_restrictions_other || ''}
                         onChange={handleChange}
                         onBlur={handleBlur}
@@ -849,13 +857,14 @@ export default function RsvpForm() {
                       dietary_allergies.other_allergy
                     ) === true && (
                       <TextInput
-                        name="allergies_other"
+                        name="dietary_allergies_other"
                         placeholder="e.g. Dust"
-                        value={formData.allergies_other || ''}
+                        maxLength={40}
+                        value={formData.dietary_allergies_other || ''}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        error={errors.allergies_other}
-                        valid={!errors.allergies_other}
+                        error={errors.dietary_allergies_other}
+                        valid={!errors.dietary_allergies_other}
                       />
                     )}
                   </div>

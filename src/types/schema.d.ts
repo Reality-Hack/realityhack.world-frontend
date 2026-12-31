@@ -800,8 +800,8 @@ export interface components {
     /**
      * @description * `1` - Nut allergy
      * * `2` - Shellfish allergy
-     * * `3` - Dairy allergy
-     * * `4` - Soy allergy
+     * * `3` - Soy allergy
+     * * `4` - Dairy allergy
      * * `5` - Other
      * @enum {string}
      */

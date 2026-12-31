@@ -267,7 +267,7 @@ export interface rsvp_data {
   dietary_restrictions?: dietary_restrictions[] | null;
   dietary_restrictions_other?: string | null;
   dietary_allergies: dietary_allergies[] | null;
-  allergies_other?: string | null;
+  dietary_allergies_other?: string | null;
   additional_accommodations?: string | null;
   us_visa_support_is_required: boolean | null;
   us_visa_support_full_name?: string | null;
