@@ -284,7 +284,7 @@ export interface rsvp_data {
   us_visa_support_citizenship?: string | null;
   us_visa_support_address?: string | null;
   under_18_by_date: boolean | null;
-  parential_consent_form_signed?: boolean | null;
+  parental_consent_form_signed?: boolean | null;
   under_eighteen_rules_conduct?: boolean | null;
   agree_to_media_release: boolean | null;
   agree_to_liability_realease: boolean;

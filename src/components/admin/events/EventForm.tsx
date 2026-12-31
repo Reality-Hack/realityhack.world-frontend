@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
-import { TextInput } from '@/components/Inputs';
+import { CheckboxInput, TextInput } from '@/components/Inputs';
 import CustomSelect from '@/components/CustomSelect';
 import AppButton from '@/components/common/AppButton';
 import { useEventsCreate, useEventsPartialUpdate } from '@/types/endpoints';
@@ -163,6 +163,8 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
     event?.parent_consent_form_url ?? '',
   );
   const [discountsPageUrl, setDiscountsPageUrl] = useState(event?.discounts_page_url ?? '');
+  const [visaSupportFormUrl, setVisaSupportFormUrl] = useState(event?.visa_support_form_url ?? '');
+  const [allowUnder18, setAllowUnder18] = useState(event?.allow_under_18 ?? true);
   const { trigger: createEvent, isMutating: isCreating } = useEventsCreate();
   const { trigger: updateEvent, isMutating: isUpdating } = useEventsPartialUpdate(event?.id ?? '');
   const isMutating = isCreating || isUpdating;
@@ -266,6 +268,8 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
         special_tracks_url: specialTracksUrl.trim() || null,
         parent_consent_form_url: parentConsentFormUrl.trim() || null,
         discounts_page_url: discountsPageUrl.trim() || null,
+        visa_support_form_url: visaSupportFormUrl.trim() || null,
+        allow_under_18: allowUnder18,
       });
       toast.success('Event updated');
       onSuccess?.(updated);
@@ -377,6 +381,18 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
             onChange={setRsvpDeadline}
           />
 
+          <SectionHeader
+            title="Eligibility"
+            description="When under-18s aren't allowed, applications from people who will be 17 or younger are rejected and hackers must confirm they'll be 18 or older to RSVP. Existing applications and RSVPs aren't changed."
+          />
+          <CheckboxInput
+            name="allow-under-18"
+            value="true"
+            label="Allow attendees under 18"
+            checked={allowUnder18}
+            onChange={(e) => setAllowUnder18(e.target.checked)}
+          />
+
           <SectionHeader title="Links" />
           <TextInput
             name="discord-url"
@@ -402,16 +418,30 @@ export default function EventForm({ event, onSuccess, onCancel }: EventFormProps
               help="Linked from the special tracks paragraph in the hacker RSVP request email. Leave blank to omit that paragraph."
             />
           </TextInput>
+          {allowUnder18 ? (
+            <TextInput
+              name="parent-consent-form-url"
+              value={parentConsentFormUrl}
+              onChange={(e) => setParentConsentFormUrl(e.target.value)}
+              placeholder="https://..."
+              type="url"
+            >
+              <FieldLabel
+                label="Parent Consent Form URL"
+                help="Shown on the RSVP form to participants who will be under 18 at the event start. If blank, they're asked to email apply@realityhackinc.org instead."
+              />
+            </TextInput>
+          ) : null}
           <TextInput
-            name="parent-consent-form-url"
-            value={parentConsentFormUrl}
-            onChange={(e) => setParentConsentFormUrl(e.target.value)}
+            name="visa-support-form-url"
+            value={visaSupportFormUrl}
+            onChange={(e) => setVisaSupportFormUrl(e.target.value)}
             placeholder="https://..."
             type="url"
           >
             <FieldLabel
-              label="Parent Consent Form URL"
-              help="Shown on the RSVP form to participants who will be under 18 at the event start. If blank, they're asked to email apply@realityhackinc.org instead."
+              label="International Visitors Form URL"
+              help="Linked from the International Visitors section of the RSVP form for people who need a visa invitation letter. If blank, they're asked to email apply@realityhackinc.org instead."
             />
           </TextInput>
           <TextInput

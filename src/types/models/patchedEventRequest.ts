@@ -58,6 +58,13 @@ export interface PatchedEventRequest {
    * @nullable
    */
   discounts_page_url?: string | null;
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  visa_support_form_url?: string | null;
+  /** When disabled, applications from people who will be 17 or younger are rejected and hackers must confirm they'll be 18 or older to RSVP. */
+  allow_under_18?: boolean;
   /** When enabled, a team must pick a table to be registered. */
   require_table_for_registration?: boolean;
   /** When enabled, a table counts toward a team's census readiness and teams without one are flagged. Does not block team updates. */

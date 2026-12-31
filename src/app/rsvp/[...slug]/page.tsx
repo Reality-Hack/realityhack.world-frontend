@@ -42,9 +42,6 @@ const NO_QUESTIONS: ApplicationQuestion[] = [];
 
 export default function RsvpForm() {
   const params = useAppParams();
-  const [parentialConsentForms, setParentalConsent] = useState<string>();
-  const [under18Disclaimer, setUnder18Disclaimer] = useState<string>();
-  const [underEighteen, setUnderEighteen] = useState<string>();
   const [visaRequired, setVisaRequired] = useState<string>();
   const [letterOfSupport, setLetterOfSupport] = useState<string>();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -94,7 +91,7 @@ export default function RsvpForm() {
     visa_support_form_confirmation: null,
     agree_to_media_release: null,
     under_18_by_date: null,
-    parential_consent_form_signed: null,
+    parental_consent_form_signed: null,
     agree_to_rules_code_of_conduct: false,
     personal_phone_number: '',
     emergency_contact_name: '',
@@ -226,13 +223,15 @@ export default function RsvpForm() {
       }
 
       if (formData.under_18_by_date) {
-        if (!updatedFields.includes('parential_consent_form_signed')) {
-          updatedFields.push('parential_consent_form_signed');
+        if (!updatedFields.includes('parental_consent_form_signed')) {
+          updatedFields.push('parental_consent_form_signed');
         }
       } else {
         updatedFields = updatedFields.filter(
-          field => field !== 'parential_consent_form_signed'
+          field => field !== 'parental_consent_form_signed'
         );
+        // Don't submit a consent answer left over from switching Yes to No.
+        setFormData(prev => ({ ...prev, parental_consent_form_signed: null }));
       }
 
       return updatedFields;
@@ -483,15 +482,6 @@ export default function RsvpForm() {
     }));
 
     switch (name) {
-      case 'under_18_by_date':
-        setUnderEighteen(value);
-        break;
-      case 'parential_consent_form_signed':
-        setParentalConsent(value);
-        break;
-      case 'under_eighteen_rules':
-        setUnder18Disclaimer(value);
-        break;
       case 'us_visa_support_is_required':
         setVisaRequired(value);
         break;
@@ -510,10 +500,15 @@ export default function RsvpForm() {
     }
   };
 
-  useEffect(() => {
-    if (parentialConsentForms === 'true' && under18Disclaimer === 'true')
-      formData.parential_consent_form_signed = true;
-  }, [parentialConsentForms, under18Disclaimer, underEighteen]);
+  // Checking the box answers "will you be under 18?" with no; unchecking it
+  // clears the answer so the required-field check catches it.
+  const handleAgeConfirmationChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const { checked } = e.target;
+    setFormData(prev => ({ ...prev, under_18_by_date: checked ? false : null }));
+    setErrors(prev => ({ ...prev, under_18_by_date: '' }));
+  };
 
   return (
     <>
@@ -971,7 +966,19 @@ export default function RsvpForm() {
               <div className="mb-4 text-xl font-bold text-purple-900">
                 Rules and Code of Conduct
               </div>
-              {isParticipant && (
+              {isParticipant && !eventDetails.allowUnder18 && (
+                <div className="pb-4">
+                  <CheckboxInput
+                    name="under_18_by_date"
+                    value="false"
+                    label={`I confirm that I will be 18 or older on ${eventDetails.startDate}. (Required)`}
+                    checked={formData.under_18_by_date === false}
+                    onChange={handleAgeConfirmationChange}
+                    error={errors.under_18_by_date}
+                  />
+                </div>
+              )}
+              {isParticipant && eventDetails.allowUnder18 && (
                 <>
                   <div className="pb-4">
                     Will you be under 18 on {eventDetails.startDate}?{' '}
@@ -1030,23 +1037,23 @@ export default function RsvpForm() {
                               <div className="py-4 mb-3">
                                 <CheckboxInput
                                   value="true"
-                                  name="parential_consent_form_signed"
+                                  name="parental_consent_form_signed"
                                   label="Check this box when you have received an email confirmation from Docusign that the form was successfully signed."
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   checked={
-                                    formData.parential_consent_form_signed ===
+                                    formData.parental_consent_form_signed ===
                                     true
                                   }
                                 />
                                 <p
                                   className={`ml-1 text-xs text-themeSecondary ${
-                                    errors.parential_consent_form_signed
+                                    errors.parental_consent_form_signed
                                       ? 'visible'
                                       : 'invisible'
                                   }`}
                                 >
-                                  {errors.parential_consent_form_signed || ''}
+                                  {errors.parental_consent_form_signed || ''}
                                 </p>
                               </div>
                             </div>
@@ -1118,15 +1125,30 @@ export default function RsvpForm() {
                 <div className="pb-3">
                   If you need to apply for a temporary B2 tourist visa to visit
                   the US for {eventDetails.name} and require a letter of invitation
-                  to supplement your visa application, please let us know by
-                  filling out{' '}
-                  <a
-                    href="https://forms.gle/gPY3qkBxQgzHCoi88"
-                    target="_blank"
-                    className="underline cursor-pointer text-themePrimary"
-                  >
-                    this Google Form
-                  </a>{' '}
+                  to supplement your visa application, please let us know by{' '}
+                  {eventDetails.visaSupportFormUrl ? (
+                    <>
+                      filling out{' '}
+                      <a
+                        href={eventDetails.visaSupportFormUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline cursor-pointer text-themePrimary"
+                      >
+                        this form
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      emailing{' '}
+                      <a
+                        href="mailto:apply@realityhackinc.org"
+                        className="underline cursor-pointer text-themePrimary"
+                      >
+                        apply@realityhackinc.org
+                      </a>
+                    </>
+                  )}{' '}
                   if you haven&apos;t already done so.
                   <RadioInput
                     name="us_visa_support_is_required"

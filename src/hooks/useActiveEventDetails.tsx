@@ -37,6 +37,9 @@ export type ActiveEventDetails = {
   specialTracksUrl: string | null;
   parentConsentFormUrl: string | null;
   discountsPageUrl: string | null;
+  visaSupportFormUrl: string | null;
+  /** Whether people who will be under 18 at the event start may attend. */
+  allowUnder18: boolean;
 };
 
 /** Generic copy used while the active event is loading or unavailable. */
@@ -57,6 +60,8 @@ const FALLBACK_DETAILS: ActiveEventDetails = {
   specialTracksUrl: null,
   parentConsentFormUrl: null,
   discountsPageUrl: null,
+  visaSupportFormUrl: null,
+  allowUnder18: true,
 };
 
 export function describeEvent(event: PublicEvent): ActiveEventDetails {
@@ -82,6 +87,8 @@ export function describeEvent(event: PublicEvent): ActiveEventDetails {
     specialTracksUrl: event.special_tracks_url ?? null,
     parentConsentFormUrl: event.parent_consent_form_url ?? null,
     discountsPageUrl: event.discounts_page_url ?? null,
+    visaSupportFormUrl: event.visa_support_form_url ?? null,
+    allowUnder18: event.allow_under_18 ?? true,
   };
 }
 

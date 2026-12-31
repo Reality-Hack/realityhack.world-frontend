@@ -52,7 +52,7 @@ const PersonalInformationForm: React.FC<FormProps> = ({
   nationalities,
   acceptedFileTypes
 }) => {
-  const { startDate } = useActiveEventDetails();
+  const { name: eventName, startDate, allowUnder18 } = useActiveEventDetails();
   const handleSelectChange = (
     value: string[],
     name: string,
@@ -219,13 +219,19 @@ const PersonalInformationForm: React.FC<FormProps> = ({
       </label>
       <span className="font-bold text-themeSecondary">*</span>
       <div className="mb-8">
-        <RadioInput
-          name="age_group"
-          value={age_group.seventeen_or_younger}
-          onChange={handleChange}
-          label="17 or younger"
-          checked={formData.age_group === age_group.seventeen_or_younger}
-        />
+        {allowUnder18 ? (
+          <RadioInput
+            name="age_group"
+            value={age_group.seventeen_or_younger}
+            onChange={handleChange}
+            label="17 or younger"
+            checked={formData.age_group === age_group.seventeen_or_younger}
+          />
+        ) : (
+          <p className="mb-2">
+            You must be 18 or older by {startDate} to attend {eventName}.
+          </p>
+        )}
         <RadioInput
           name="age_group"
           value={age_group.eighteen_to_twenty}
